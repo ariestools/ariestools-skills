@@ -43,6 +43,7 @@ Since 9.2.0 the toolchain package ships two binaries:
 | `xyex enable ts-native [--no-install]` | Add the TypeScript 7 native compiler beside `typescript` | Experimental compiler config |
 | `xyex tsc-validate [package]` | One-process type check with a shared source cache | Incompatible with the native compiler |
 | `xyex packman convert <pm>` / `packman clean` | Package-manager migration aids | `packman clean` deletes `node_modules` and lockfiles; it is not a build-artifact cleaner (use `xy clean`) |
+| `xyex publish pipeline …` | Managed CI release pipelines (`create`, `lint`, `delete`, `run`, `status`, `history`, since 11.1.0); see [Releasing](#releasing-owner-directed) | `--remote` mutates GitHub Environments, rulesets, and npm trusted publishers |
 | `xyex sonar` | Quarantined Sonar check | Needs a local `sonar.eslintrc`; may be removed |
 
 `xy work` and `xy verify` are stable since 11.0.2. Work tracking is GitHub-Issues-only since 10.3.1; see [work tracking](#xy-work). `verify` runs compile, test and check, skipping source ESLint/deplint/publint, so it is not the completion gate. On 10.3.0 through 11.0.1, `verify` was experimental; `work` was experimental through 11.0.1.
@@ -61,7 +62,7 @@ React projects also get the stable `xy start` and the experimental `analyze` and
 | `--profile` | Emit package/phase timing information where supported |
 | `-v, --verbose` | Verbose logging |
 | `--no-defer` | Run the built-in command even when the root `package.json` has a same-named script (also `XY_NO_DEFER=1`); overrides `--defer` |
-| `--defer` | Let `publish` and `deploy` run a same-named root script (off by default since 10.1.1) |
+| `--defer` | Let `version` (since 11.1.0), `publish`, and `deploy` run a same-named root script (off by default since 10.1.1) |
 | `--no-incremental` | Force a full run where the command is incremental by default (compile, build, lint, publint) |
 
 A top-level command with no subcommand, including one given a positional such as `xy test <target>`, defers to a same-named root `package.json` script and forwards its arguments. Subcommands such as `xy lint lint` never defer.
@@ -249,10 +250,10 @@ Use the focused command when diagnosing one policy family:
 | `xy agent lint` | AGENTS.md, tool adapters, and the `docs/` / `papers/` convention (since 10.1.1); see [Documentation conventions](#documentation-conventions) | Yes, first; since 10.1.2 only with a root `AGENTS.md` or a declared `commands.agentLint` |
 | `xy git lint` | Git config (`core.autocrlf` false, `core.eol` lf, `core.ignorecase` false) and a `.gitignore` entry that ignores `.xy/cache` in every package (`git.ignore-toolchain-cache`, since 9.1.1) | Yes |
 | `xy packman lint` | pnpm `minimumReleaseAge`, `minimumReleaseAgeExclude`, and `verifyDepsBeforeRun`, and Yarn `enableScripts: false`; all errors, fixable once `pnpm-workspace.yaml` exists. It does not check pnpm `allowBuilds`: add an entry by hand for a dependency that needs install scripts | Yes |
-| `xy repo lint` | Monorepos only: workspace layout (`packages/` folder, glob coverage), versions and internal ranges, engines, root `devEngines` (Node 26 and pnpm 12), no legacy `packageManager` or `volta`, pnpm release age and overrides, spec layout, a consumer `README.md` per package and its `files` entry (since 10.0.5), and Dependabot enablement | Yes |
+| `xy repo lint` | Workspace layout (`packages/` folder, glob coverage), versions and internal ranges, engines, root `devEngines` (supported Node major and pnpm 12, `onFail` `"download"` or `"error"` since 11.2.3), no legacy `packageManager` or `volta`, Node runtime pin parity across Dockerfiles/workflows/`fly.toml`/version files (`repo.runtime-pin`, since 11.2.1), pnpm release age and overrides, spec layout, a consumer `README.md` per package and its `files` entry (since 10.0.5), and Dependabot enablement. Since 11.2.1 also runs on single-package repos (`repo.dev-engines` and `repo.runtime-pin` only) | Yes |
 | `xy lint lint` | Local ESLint config package, `.gitignore` parity, redundant rules, and overrides | Yes |
 | `xy skills lint` | Required catalog skills, versions, duplicate global installs, catalog skills that are neither required nor optional for the tier nor `allowed` in config, and leftover `xy claude` output (since 10.1.2); see [`xy skills`](#xy-skills) | Yes |
-| `xy node lint` | Package `engines.node` portability | No; run `xy node lint [--fix]` on its own |
+| `xy node lint` | Package `engines.node` portability against supported Node releases (schedule-based floor since 11.2.1) | No; run `xy node lint [--fix]` on its own |
 
 `xy check` also runs publint. `xy check --fix` applies the fixable forms of the families `xy check` runs; `xy fix` covers a different set (see [Lifecycle gates](#lifecycle-gates)). Since 10.1.2 that includes deleting leftover `xy claude` output (`skills.legacy-generated`, see [`xy skills`](#xy-skills)). Run it locally, never in CI, review the diff, then rerun without `--fix`. For CI, see [CI gates](#ci-gates).
 
@@ -267,7 +268,7 @@ A new workspace package needs a `README.md` or `xy check` fails; `xy repo lint -
 
 `xy repo lint` includes `repo.dependabot-enabled` (since 9.0.1), which warns when GitHub Dependabot alerts are switched off for the repository and enables them under `--fix` (needs admin on the repo; reports the finding as still open when the token cannot). It stays silent when `gh` is missing, unauthenticated, or the remote is not GitHub.
 
-`repo.engines-lts` (error) compares `engines` ranges against the latest Node **Current** release by default. `repo.dev-engines` (error) requires the root `devEngines` block to pin Node `>=26.0.0 <27.0.0` and pnpm `>=12.0.0 <13.0.0` with `onFail: "error"`. Repos that deliberately track Node LTS for published `engines` ranges set `commands.repoLint.nodeTrack` to `'lts'` (since 10.0.7):
+`repo.engines-lts` (error) compares `engines` ranges against the latest Node **Current** release by default. `repo.dev-engines` (error) requires the root `devEngines` block to pin a supported Node major (`>=N.0.0 <N+1.0.0`, evaluated against the built-in Node release schedule since 11.2.1; Node 26 before 11.2.1) and pnpm `>=12.0.0 <13.0.0`, each with `onFail: "download"` or `"error"` (since 11.2.3; `"error"` only before 11.2.3). `repo.runtime-pin` (since 11.2.1) checks that Dockerfiles, GitHub Actions `setup-node` (`node-version` and `node-version-file`), `fly.toml`, and Node version files match `devEngines.runtime`'s major. Repos that deliberately track Node LTS for published `engines` ranges set `commands.repoLint.nodeTrack` to `'lts'` (since 10.0.7):
 
 ```ts
 const config: XyConfig = {
@@ -462,10 +463,12 @@ Check the repository's release workflow first; release-please or CI may own vers
 
 | Command | Behavior |
 |---|---|
-| `xy deploy [patch\|minor\|major\|prerelease]` | Bump every lockstep package (default `patch`), run `xy clean` and `xy build`, then apply the version |
-| `xy publish [--tag <dist-tag>] [--chunk-size <n>]` | Publish workspaces to npm; `--chunk-size` is pnpm-only, and each chunk triggers its own 2FA prompt |
+| `xy version <level> [--preid <id>]` | Since 11.1.0: bump every lockstep package (`patch`, `minor`, `major`, `prepatch`, `preminor`, `premajor`, `prerelease`), run `xy clean` and `xy build`, then apply the version (no tag or publish). `--preid` sets the prerelease identifier/stage |
+| `xy deploy [level]` | Deprecated alias of `xy version <level>` since 11.1.0 (keeps optional `patch` default; removed in next major) |
+| `xy publish [--ref <ref>] [--dry-run] [--local] [--tag <dist-tag>] [--chunk-size <n>]` | When root `xy.config.ts` declares `pipelines` (since 11.1.0), checks the target commit (default `origin/main`) and pushes the `v<version>` tag for CI publish pipelines (`--dry-run` checks without tagging); `--local` keeps laptop upload and bootstraps new packages. Elsewhere, uploads workspaces directly to npmjs (`--chunk-size` is pnpm-only, and each chunk triggers its own 2FA prompt) |
+| `xyex publish pipeline [create\|lint\|delete\|run\|status\|history]` | Experimental (since 11.1.0): manage CI release pipelines declared under `pipelines` in root `xy.config.ts`. `lint [--fix] [--remote]` checks generated workflows, gate workflows (`pipeline.gate-workflow`, since 11.2.0), OIDC/security baseline, and stored npm tokens (`pipeline.npmjs.stored-token`, since 11.2.0) |
 
-Publish prereleases under an explicit dist-tag (`pnpm xy publish --tag next`, since 9.2.0) so `latest` stays on stable cuts. Since 10.1.1, both commands ignore a same-named root `package.json` script and run the toolchain implementation unless `--defer` is passed (see [Global flags](#global-flags)). A repo whose root `deploy` script does something else, such as a hosting deploy, must pass `--defer` or run that script directly.
+Publish prereleases under an explicit dist-tag (`pnpm xy publish --tag next`, since 9.2.0, or via a prerelease stage in `pipelines`) so `latest` stays on stable cuts. Since 10.1.1 (`version` since 11.1.0), `version`, `deploy`, and `publish` ignore a same-named root `package.json` script and run the toolchain implementation unless `--defer` is passed (see [Global flags](#global-flags)). A repo whose root `deploy` or `version` script does something else must pass `--defer` or run that script directly.
 
 ## Dependency maintenance and utilities
 
@@ -529,7 +532,7 @@ The default `dep.workspace.protocol` is `workspace:~`. The rule also accepts a `
 | `commands.updo` | `ignoreDeps` (since 10.1.1) |
 | `commands.dependabot` | `rules`; see [`xy license` and `xy secure`](#xy-license-and-xy-secure). In a typed `XyConfig` since 10.1.2 |
 | `commands.clean` | See [Clean](#clean) |
-| `commands.dead`, `commands.workLint`, `commands.planLint`, `commands.npmOrgLint` | Experimental-command settings; may change on a minor release. `commands.workLint` is in a typed `XyConfig` since 10.1.2 |
+| `commands.dead`, `commands.workLint`, `commands.planLint`, `commands.npmOrgLint`, `commands.pipelineLint` | Experimental-command settings; may change on a minor release. `commands.workLint` is in a typed `XyConfig` since 10.1.2; `commands.pipelineLint` (and top-level `pipelines`) since 11.1.0 |
 
 Inspect the installed catalog before inventing rule IDs:
 

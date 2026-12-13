@@ -157,7 +157,7 @@ A scaffold from 10.1.1 or earlier needs more: raise `vitest` to the `^5` peer, s
 
 Whether scaffolded or set up by hand, a new TypeScript repository needs, in every topology:
 
-1. Pin Node 26 and pnpm 12 in root `devEngines` (`runtime` `>=26.0.0 <27.0.0`, `packageManager` `>=12.21.0 <13.0.0`, both `onFail: "error"`) and create the root `pnpm-workspace.yaml` with the release-age settings ([Package manager](#package-manager)). Do not set the legacy `packageManager` field or `volta`. Since 10.3.0, `xy repo init` writes `devEngines` and omits `packageManager` and `volta`; 11.0.2 uses the pnpm floor above. A 10.1.2 pnpm monorepo scaffold has the workspace file; a single-package scaffold still needs it.
+1. Pin a supported Node major and pnpm 12 in root `devEngines` (`runtime` `>=N.0.0 <N+1.0.0` for a supported Node line — Active LTS by default since 11.2.1 — and `packageManager` `>=12.21.0 <13.0.0`; `onFail: "download"` is the default since 11.2.3, and `"error"` is also accepted) and create the root `pnpm-workspace.yaml` with the release-age settings ([Package manager](#package-manager)). Do not set the legacy `packageManager` field or `volta`. Since 10.3.0, `xy repo init` writes `devEngines` and omits `packageManager` and `volta`; 11.0.2 uses the pnpm floor above, and 11.2.3 writes `onFail: "download"`. A 10.1.2 pnpm monorepo scaffold has the workspace file; a single-package scaffold still needs it.
 2. Install `@ariestools/toolchain`, the correct config packages, ESLint, and TypeScript at the root ([Installation](#installation)).
 3. Prefer `@ariestools/vitest-config` at the root; a single-package repo passes an explicit `include` ([testing.md](testing.md)). For neutral packages that need common timers/abort globals, add `@ariestools/lib-neutral`.
 4. Set `"type": "module"`.
@@ -168,12 +168,12 @@ Whether scaffolded or set up by hand, a new TypeScript repository needs, in ever
 9. Run `pnpm xy skills lint --fix` to install the skills the repository requires.
 10. Add `**/.xy/cache/` to the root `.gitignore`; a bare `.xy/cache` entry covers only the root package.
 
-Single-package repositories: the root is the package, and a published one declares `"engines": { "node": ">=22" }`. Do not apply the monorepo-only rules below, such as root `private: true`.
+Single-package repositories: the root is the package, and a published one declares `"engines": { "node": ">=22" }` (or the oldest currently supported Node major). Since 11.2.1, `xy repo lint` also runs on single-package repositories, checking `repo.dev-engines` and `repo.runtime-pin` only. Do not apply the monorepo-only rules below, such as root `private: true`.
 
 Monorepos: repo lint, part of `xy check`, also enforces:
 
 - The root is `private: true`; workspace packages live under `packages/`, are covered by the `pnpm-workspace.yaml` globs, and keep specs in `spec/` folders.
-- The root declares `devEngines` for Node 26 and pnpm 12 and does not declare `volta` or the legacy `packageManager` field. The root and private packages declare no `engines`.
+- The root declares `devEngines` for a supported Node major and pnpm 12 (`onFail` `"download"` or `"error"` since 11.2.3) and does not declare `volta` or the legacy `packageManager` field. Since 11.2.1, `repo.runtime-pin` also verifies that Dockerfiles, GitHub Actions `setup-node` steps, `fly.toml`, and Node version files match `devEngines.runtime`. The root and private packages declare no `engines`.
 - Every publishable package declares `engines.node`, for example `">=22"`, and the range must include the latest Node release. Repositories that deliberately track Node LTS set `nodeTrack: 'lts'` ([commands.md](commands.md#repository-policy)). Do not strip `engines` from neutral or browser packages to satisfy `xy node lint`.
 - Every workspace package has a consumer README.md, listed in `files` when publishable (since 10.0.5; `xy repo lint --fix` scaffolds one).
 
@@ -244,7 +244,7 @@ If a package command unexpectedly recurses, inspect same-named package scripts a
 
 ## Version notes
 
-This skill is verified against `@ariestools/toolchain` 11.0.2; anything without a version marker exists from 9.0.0. Find the installed version with `pnpm list @ariestools/toolchain --depth 0`; `pnpm xy --version` reports it only from 10.0.6. A top-level command the installed version lacks prints `Command not found`. From 10.1.2 it exits 1; through 10.1.1, where newer commands are the ones missing, it exits 0, even under `--strict`. A missing subcommand may be silently ignored (for example, `xy node <typo>` prints only its banner and exits 0) or read as a package target, so check the output and the table below, not only the exit code.
+This skill is verified against `@ariestools/toolchain` 11.2.3; anything without a version marker exists from 9.0.0. Find the installed version with `pnpm list @ariestools/toolchain --depth 0`; `pnpm xy --version` reports it only from 10.0.6. A top-level command the installed version lacks prints `Command not found`. From 10.1.2 it exits 1; through 10.1.1, where newer commands are the ones missing, it exits 0, even under `--strict`. A missing subcommand may be silently ignored (for example, `xy node <typo>` prints only its banner and exits 0) or read as a package target, so check the output and the table below, not only the exit code.
 
 | Since | Change |
 |---|---|
@@ -276,3 +276,7 @@ This skill is verified against `@ariestools/toolchain` 11.0.2; anything without 
 | 11.0.0 | Replaces removed stylistic newline rules with `@stylistic/list-style` after the stylistic/Unicorn dependency upgrade; raises `max-lines` from 512 to 1024 code lines |
 | 11.0.1 | Caps single-line arrays, objects, patterns, tuple types and named imports/exports at two items in `@stylistic/list-style` |
 | 11.0.2 | Promotes `work` and `verify` to stable; use `xy work` and `xy verify`. Current pnpm scaffold floor is `>=12.21.0 <13.0.0`; agent lint and the compile/test/check verify sequence retain their documented behavior. npm/npx helpers handle a repository requiring another package manager, without applying that bypass to publish/unpublish |
+| 11.1.0 | Adds stable `xy version <level> [--preid <id>]` and deprecates `xy deploy [level]` as its alias (removed in next major; `version` also ignores a same-named root script unless `--defer` is passed). Adds experimental managed release pipelines (`xyex publish pipeline …`, `pipelines` in root `xy.config.ts`, `commands.pipelineLint.rules`), and switches `xy publish` to tag mode (`--ref`, `--dry-run`; `--local` keeps laptop upload) whenever `pipelines` is declared |
+| 11.2.0 | Adds pipeline lint rules `pipeline.gate-workflow` (gate workflows exist and run on pushes to `main`) and `pipeline.npmjs.stored-token` (error for npm-token-like secrets in the publish Environment; warn in repository/organization secrets) |
+| 11.2.1 | Adds `repo.runtime-pin` checking Dockerfiles, workflow `setup-node` pins, `fly.toml`, and version files against `devEngines.runtime`; runs `repo.dev-engines` and `repo.runtime-pin` in single-package repos too. `repo.dev-engines` and `node.engines-node-range` now evaluate Node ranges against a built-in Node release support schedule (accepting any supported single-major range; Active LTS default on `--fix` and `xy repo init`) |
+| 11.2.3 | Accepts both `onFail: "download"` and `onFail: "error"` on `devEngines` (defaulting canonical/scaffolded `devEngines` to `"download"`, keeping an already-valid `onFail` on `--fix`), and reads `devEngines.runtime` directly from `package.json` for runtime-pin / `node-version-file` checks |
