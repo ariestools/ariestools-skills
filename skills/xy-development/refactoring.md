@@ -18,7 +18,7 @@ A refactor reorganizes code without changing what it does. Use this file when mo
 
 ## Auditing a Package Graph
 
-Build the internal dependency graph from the workspace manifest (`pnpm-workspace.yaml` or the `workspaces` field) and each package's dependencies, and infer the intended layer order (foundations first, apps last). Summarize each package's single responsibility, working from leaf packages toward the most-depended-on, then look for:
+Build the internal dependency graph from the repository's workspace manifest (`pnpm-workspace.yaml` or `workspaces`, `Cargo.toml` `[workspace]`, `go.work` and `go.mod`, `*.sln` and `*.csproj`, root/package `CMakeLists.txt`, Python `packages/*/pyproject.toml`, Gradle `settings.gradle.kts`, or SwiftPM `Package.swift`) and each package's declared dependencies, and infer the intended layer order (foundations first, apps last). Summarize each package's single responsibility, working from leaf packages toward the most-depended-on, then look for:
 
 | Finding | Signal | Default severity |
 |---|---|---|
@@ -34,19 +34,19 @@ These are not findings: a types, config, or constants package that everything im
 
 Present the findings sorted by severity. For each one, give the proposed move, the files and tests it touches, the number of import sites, and its risks. **Change nothing until the owner has approved, vetoed, modified, or deferred each item.** Then work through the approved items in that order.
 
-(XY repos: `pnpm xy cycle` checks import cycles to depth 25, deeper than the shared lint config; see [xy-toolchain ESLint › Commands](../xy-toolchain/eslint.md#commands).)
+(Where the repository includes automated architecture-boundary tests, keep them green and update their expected DAG only with owner approval. In XY JavaScript/TypeScript repos, `pnpm xy cycle` checks import cycles to depth 25, deeper than the shared lint config; see [xy-toolchain ESLint › Commands](../xy-toolchain/eslint.md#commands).)
 
 ## Moving Code Between Packages
 
 Before the move, check that it creates no new cycle or inverted dependency. The destination must not depend, directly or transitively, on any package that will import the moved code. Then do all of the following as one unit:
 
-1. Move the source file and its tests together, following the repo's test layout (XY repos: [Spec location](../xy-toolchain/testing.md#spec-location)).
-2. Remove the exports from the source package's entry point and add them to the destination's.
-3. Update every import site to the destination package. Inside the destination package itself, import the moved file directly ([Import Style](typescript.md#import-style)).
-4. Fix the manifests: add the destination package to each importer, in the form the repo uses for internal dependencies (such as `workspace:`); give the destination the dependencies the moved code imports; and drop dependencies the source no longer uses (XY repos: `pnpm xy deplint`).
-5. Update any `tsconfig` path aliases that pointed at the old location.
+1. Move the source file and its tests together, following the repo's test layout (XY JS/TS repos: [Spec location](../xy-toolchain/testing.md#spec-location)).
+2. Remove the exports (or public headers / `pub use` / `__all__` entries) from the source package's entry point and add them to the destination's.
+3. Update every import or `#include` site to the destination package. Inside the destination package itself, follow its internal import convention (TypeScript: [Import Style](typescript.md#import-style)).
+4. Fix the package manifests (`package.json`, `Cargo.toml`, `go.mod`, `*.csproj`, `CMakeLists.txt`, `pyproject.toml`, `build.gradle.kts`, or `Package.swift`): add the destination package to each importer using the repo's internal dependency form (such as `workspace:` in pnpm or path/project references elsewhere); give the destination the dependencies the moved code uses; and drop dependencies the source no longer uses (XY JS/TS repos: `pnpm xy deplint`).
+5. Update any path aliases, include directories, export maps, or solution/workspace member lists that pointed at the old location (such as `tsconfig` path aliases, CMake install lists, or `Makefile` source lists).
 
-A new package copies the scaffolding of a similar existing package (`package.json`, `tsconfig`, lint and test config) and adds nothing that package lacks. Show it to the owner before you create it.
+A new package copies the scaffolding of a similar existing package (manifest, compiler/lint/test config, and boundary test registration) and adds nothing that package lacks. Show it to the owner before you create it.
 
 ### Published packages
 

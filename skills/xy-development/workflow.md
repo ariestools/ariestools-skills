@@ -10,41 +10,46 @@ Before executing commands in a repo, check these in order:
 
 1. **Repo instructions** — read the repo's `AGENTS.md` / `CLAUDE.md` first. Where they name commands or conventions, they override this checklist.
 
-2. **Package manager and runtime** — check the root `packageManager` field first (it pins the exact version), then the lock file, and use that manager exclusively:
-   - `pnpm-lock.yaml` → use `pnpm`
-   - `bun.lock` / `bun.lockb` → use `bun`
-   - `yarn.lock` → use `yarn`
-   - `package-lock.json` → use `npm`
-   - Never mix package managers. Never run `npm install` in a pnpm repo.
-   - Use the Node version pinned by the `volta` field, `.nvmrc`, or `engines`.
-   - CLI flags differ between package-manager majors (pnpm 12 rejects some pnpm 10 flags), so check `<pm> <cmd> --help` for the pinned version before relying on a flag.
+2. **Ecosystem, package manager, and runtime** — detect the repository's ecosystem from its root manifest and lockfile, and use its pinned toolchain exclusively:
 
-3. **package.json scripts and CI** — read `scripts` in `package.json` before running anything:
-   - In a repository that uses `@ariestools/toolchain`, task completion is the [Definition of Done](#definition-of-done): `pnpm xy build <package>` and `pnpm xy test <package-or-path>` from the root. `xy` hands off to a same-named root script unless `--no-defer` is passed. When that script is a different pipeline, run the command the repository's `AGENTS.md` names.
-   - Elsewhere, if `"build"` exists, use `pnpm build` — not raw `tsc` or `esbuild`. If `"lint"` exists, use `pnpm lint` — not raw `eslint .`. If `"test"` exists, use `pnpm test` — not raw `jest` or `vitest`. If `"dev"` exists, use `pnpm dev` — not raw `ts-node` or `tsx`.
-   - The scripts may include flags, configs, or pipelines that raw commands miss.
-   - If the script you need is absent, look for a repo CLI among the root `devDependencies` (XY repos: `pnpm xy <command>` from the root; see [xy-toolchain](../xy-toolchain/toolchain.md#start-from-repository-truth)). A missing script never makes raw `tsc`, `eslint`, or `vitest` the answer.
+   | Ecosystem | Root manifest / lockfile | Version pin | Workspace manifest | Standard build / lint / test |
+   | --- | --- | --- | --- | --- |
+   | JavaScript / TypeScript | `package.json`, `pnpm-lock.yaml` / `bun.lock` / `yarn.lock` / `package-lock.json` | `packageManager`, `volta`, `.nvmrc`, `engines` | `pnpm-workspace.yaml`, `workspaces`, `nx.json` | `pnpm xy build` / `test`, or repo `scripts` |
+   | Rust | `Cargo.toml`, `Cargo.lock` | `rust-version`, `rust-toolchain.toml` | `Cargo.toml` `[workspace]` | `cargo fmt`, `cargo clippy -- -D warnings`, `cargo doc`, `cargo test` |
+   | Go | `go.mod`, `go.sum` | `go` directive in `go.mod` / `go.work` | `go.work` | `gofmt -l .`, `go vet`, `go test -race` |
+   | C# / .NET | `*.sln`, `*.csproj`, `Directory.Build.props` | `global.json`, `<TargetFrameworks>` | `*.sln`, `Directory.Build.props` | `dotnet restore`, `dotnet build`, `dotnet test`, `dotnet pack` |
+   | C / C++ | `CMakeLists.txt`, `Makefile` | `CMAKE_C_STANDARD` / `CMAKE_CXX_STANDARD` | Root `CMakeLists.txt` (`add_subdirectory`) | `cmake -B build`, `cmake --build`, `ctest` |
+   | Python | `pyproject.toml`, `uv.lock` / `.venv` | `requires-python`, `.python-version` | `packages/*/pyproject.toml` | `ruff check`, `ruff format --check`, `mypy`, `pytest` |
+   | Kotlin (JVM / Android) | `build.gradle.kts`, `gradle/libs.versions.toml` | `gradle-wrapper.properties`, `jvmTarget` | `settings.gradle.kts` | `./gradlew build`, `./gradlew test` |
+   | Swift | `Package.swift`, `Package.resolved` | `swift-tools-version`, `platforms` | `Package.swift` multi-target | `swift build`, `swift test`, `swift-format` / `swiftlint` |
+
+   - In JavaScript/TypeScript repositories, check the root `packageManager` field first (it pins the exact version), then the lock file (`pnpm-lock.yaml` → `pnpm`, `bun.lock`/`bun.lockb` → `bun`, `yarn.lock` → `yarn`, `package-lock.json` → `npm`). Never mix package managers, use the Node version pinned by `volta`/`.nvmrc`/`engines`, and check `<pm> <cmd> --help` before relying on flags that differ between package-manager majors (pnpm 12 rejects some pnpm 10 flags).
+   - In Python repositories, always activate or invoke binaries from the repository's virtual environment (`.venv`) or locked tool runner (`uv`) rather than global system Python.
+   - In Gradle repositories, always invoke `./gradlew`, never a globally installed `gradle`.
+
+3. **Repo scripts, build entry points, and CI** — read the repository's build scripts and `.github/workflows/*` before running anything:
+   - In a JavaScript/TypeScript repository that uses `@ariestools/toolchain`, task completion is the [Definition of Done](#definition-of-done): `pnpm xy build <package>` and `pnpm xy test <package-or-path>` from the root. `xy` hands off to a same-named root script unless `--no-defer` is passed. When that script is a different pipeline, run the command the repository's `AGENTS.md` names.
+   - In other JS/TS repos, if `"build"`, `"lint"`, `"test"`, or `"dev"` scripts exist in `package.json`, run them through the package manager (`pnpm build`, `pnpm lint`, `pnpm test`, `pnpm dev`) — not raw `tsc`, `esbuild`, `eslint .`, `jest`, `vitest`, or `tsx`. If the script you need is absent, look for a repo CLI among the root `devDependencies` (XY repos: `pnpm xy <command>` from the root; see [xy-toolchain](../xy-toolchain/toolchain.md#start-from-repository-truth)).
+   - In non-JS repos, check `.github/workflows/*`, root `Makefile` / `CMakeLists.txt` / `scripts/`, and the matching language guide ([Rust](rust.md), [Go](go.md), [C#/.NET](dotnet.md), [C/C++](c-cpp.md), [Python](python.md), [Kotlin](kotlin.md), [Swift](swift.md)) so you match CI flags (such as `-D warnings`, `-race`, `--configuration Release`, `GOWORK=off`, or `mypy --strict`).
    - Check `.github/workflows/*` for the commands CI treats as the gate. The local completion gate can be narrower than CI. Match CI when handing off a change CI will reject.
 
-4. **Monorepo awareness** — check if the repo uses workspaces:
-   - Look for `workspaces` in `package.json`, `pnpm-workspace.yaml`, `nx.json`, or `lerna.json`
-   - Run commands at the correct scope (root vs. package)
-   - Use the repo's workspace-aware entry point from the root: its CLI with a package argument (XY repos: `pnpm xy build <package>`), or `pnpm --filter <package> run <script>` only for scripts that package actually defines. Never `cd` into a package to build it.
+4. **Monorepo and workspace awareness** — check if the repo contains multiple packages, crates, modules, or targets:
+   - Look for `pnpm-workspace.yaml` / `workspaces` / `nx.json` / `lerna.json`, `Cargo.toml` `[workspace]`, `go.work`, `*.sln`, root `CMakeLists.txt` with `add_subdirectory(...)`, Python `packages/*`, Gradle `settings.gradle.kts`, or SwiftPM multi-target `Package.swift`.
+   - Run commands at the correct scope (root vs. package) using the ecosystem's workspace-aware entry point from the root: `pnpm xy build <package>` or `pnpm --filter <package> run <script>` (never `cd` into a JS package to build it), `cargo test -p <crate>`, `dotnet test <TestProject.csproj>`, `./gradlew :<module>:test`, or standalone verification where CI checks extractability (such as `GOWORK=off` in Go or `cmake -S packages/<pkg>` in C/C++).
 
 5. **Config files** — check for existing configuration before assuming defaults:
-   - `tsconfig.json` / `tsconfig.*.json` — don't assume compiler options
-   - `eslint.config.*` — don't assume lint rules (`.eslintrc.*` is legacy; ESLint 10 no longer reads it)
-   - `vitest.config.*` / `jest.config.*` — don't assume test setup
-   - `pnpm-workspace.yaml` — workspace packages and package-manager policy
-   - Repo CLI config such as `xy.config.ts` — don't assume tool defaults
+   - JS/TS: `tsconfig.json` / `tsconfig.*.json`, `eslint.config.*` (`.eslintrc.*` is legacy; ESLint 10 no longer reads it), `vitest.config.*` / `jest.config.*`, `pnpm-workspace.yaml`, `xy.config.ts`
+   - Rust / Go / .NET / C-C++ / Python / Kotlin / Swift: `Cargo.toml` / `rustfmt.toml` / `clippy.toml`, `go.work` / `go.mod`, `Directory.Build.props` / `*.csproj` / `coverage.runsettings` / `.editorconfig`, `CMakeLists.txt` / `Makefile`, `pyproject.toml`, `gradle/libs.versions.toml` / `gradle.properties` / `build.gradle.kts`, `Package.swift` / `.swift-format` / `.swiftlint.yml`
    - These files are authoritative. Don't override them with CLI flags unless intentionally fixing something.
 
-6. **Dependency versions** — add new dependencies with the package manager (`pnpm add <package>` or the equivalent) so it resolves a current version. Do not manually write version numbers in package.json from memory — they may be significantly outdated.
-   - In a workspace, add to the package that owns the dependency (`pnpm --filter <package> add <dep>`, `-D` for dev); use `-w` only for root tooling.
-   - Respect the repo's package-manager policy (pnpm `minimumReleaseAge`, and the build allowlist `allowBuilds`, or `onlyBuiltDependencies` on older pnpm 10). The resolved version may trail npm `latest` by design — do not override it. A dependency that needs install scripts needs an entry in that allowlist.
-   - "Latest" can fall outside a tool's peer range (e.g. TypeScript 7 vs `@ariestools/toolchain`, which needs 5.9 or 6). Check the peers of the tools that consume a package before adding or bumping it. In XY repos, upgrade with `pnpm xy updo`, which keeps TypeScript below 7.
-   - If a peer needs a specific version, pin to the range the dependency's `peerDependencies` declare (`pnpm view <dep> peerDependencies`, then `pnpm add <peer>@<range>`).
-   - After adding, match the repo's range form; `pnpm add` saves `^` by default (XY repos check the form with `pnpm xy deplint`).
+6. **Dependency versions** — add new dependencies with the ecosystem's package manager or version catalog (`pnpm add`, `cargo add`, `go get`, `dotnet add package`, `gradle/libs.versions.toml`, `pyproject.toml`, `Package.swift`) rather than writing versions from memory — memorized versions are often outdated.
+   - Respect the repository's dependency organization: runtime vs. dev/test sections (`dependencies` vs. `devDependencies`, `[dependencies]` vs. `[dev-dependencies]`, `api` vs. `implementation`, workspace-centralized `[workspace.dependencies]` or `libs.versions.toml`), and never violate the repository's one-way workspace DAG.
+   - In JavaScript/TypeScript repositories:
+     - In a workspace, add to the package that owns the dependency (`pnpm --filter <package> add <dep>`, `-D` for dev); use `-w` only for root tooling.
+     - Respect the repo's package-manager policy (pnpm `minimumReleaseAge`, and the build allowlist `allowBuilds`, or `onlyBuiltDependencies` on older pnpm 10). The resolved version may trail npm `latest` by design — do not override it. A dependency that needs install scripts needs an entry in that allowlist.
+     - "Latest" can fall outside a tool's peer range (e.g. TypeScript 7 vs `@ariestools/toolchain`, which needs 5.9 or 6). Check the peers of the tools that consume a package before adding or bumping it. In XY repos, upgrade with `pnpm xy updo`, which keeps TypeScript below 7.
+     - If a peer needs a specific version, pin to the range the dependency's `peerDependencies` declare (`pnpm view <dep> peerDependencies`, then `pnpm add <peer>@<range>`).
+     - After adding, match the repo's range form; `pnpm add` saves `^` by default (XY repos check the form with `pnpm xy deplint`).
 
 ### Repo Conventions
 
@@ -67,10 +72,10 @@ This is a decision review, not a new universal completion gate or permission req
 ### Credential Safety
 
 Never commit secrets or authentication tokens to the repository:
-- Keep registry credentials outside the repository: user-level npm configuration, or a published config file that names an environment value without storing it. A tracked project `.npmrc` may hold only non-secret settings — do not delete or untrack it, and never write a token into it.
+- Keep registry and signing credentials outside the repository: user-level config (`~/.npmrc`, `~/.cargo/credentials.toml`, `~/.pypirc`, `~/.netrc`, `~/.gradle/gradle.properties`, user `NuGet.config`, OS keychains), CI OIDC federation, or a tracked config file that references an environment variable without storing the secret. A tracked project `.npmrc`, `NuGet.config`, or `gradle.properties` may hold only non-secret settings — do not delete or untrack it, and never write a token into it.
 - `.env`, `.env.*` — may contain API keys and secrets. Gitignore them, keeping the `!.env.example` exception for a committed template.
-- Never log, echo, or display auth tokens in command output.
-- When setting up a new project, verify `.gitignore` covers `.env` / `.env.*` and that no tracked file holds a token before the first commit.
+- Never log, echo, or display auth tokens or private keys in command output, debug strings, or exception messages.
+- When setting up a new project, verify `.gitignore` covers `.env` / `.env.*` and local tool caches/environments (`.venv/`, `target/`, `build/`, `bin/`, `obj/`, `.cache/`) and that no tracked file holds a token before the first commit.
 
 ### The Rule
 
@@ -107,28 +112,28 @@ Also run `pnpm xy check` when the change touches repository policy, `AGENTS.md`,
 
 ### 1. Builds Cleanly
 - The completion build succeeds with zero errors
-- No new TypeScript compiler errors introduced
+- No new compiler or type-checker errors introduced (and zero warnings where the repository treats warnings as errors, such as `clippy -D warnings`, `TreatWarningsAsErrors`, `mypy --strict`, or `-Wall -Wextra -Wpedantic`)
 - In a toolchain repository the command is `pnpm xy build <package>` for each package the change affects
 
 ### 2. Linter Passes
-- Lint errors are zero. In a toolchain repository, `xy build` is that lint run
-- A zero exit code proves zero warnings only in strict / max-warnings-0 mode. When CI lints with `--strict`, warnings fail the hand-off; otherwise read the warning count and continue
+- Lint, formatter, and static-analysis errors are zero (`xy build` in a toolchain repository; `cargo fmt`/`clippy`/`cargo doc`, `gofmt`/`go vet`, `ruff`, `swift-format`/`swiftlint`, etc. in their respective ecosystems)
+- A zero exit code proves zero warnings only in strict / max-warnings-0 / warnings-as-errors mode. When CI lints strictly, warnings fail the hand-off; otherwise read the warning count and continue
 - Don't suppress lint rules to make it pass — fix the underlying issue
-- If a lint rule must be disabled, use an inline comment with a justification
+- If a lint rule must be disabled, use the narrowest inline suppression with a justification
 
 ### 3. Tests Pass
-- Existing tests that cover the change pass — no regressions
+- Existing tests that cover the change pass — no regressions (including `-race` in Go and standalone per-package verification where CI runs it)
 - New behavior has corresponding tests
-- Tests follow the principles in [testing.md](testing.md)
+- Tests follow the principles and coverage guidance in [testing.md](testing.md); if CI enforces a coverage gate, the run meets it
 - In a toolchain repository the command is `pnpm xy test <package-or-path>`. Widen it when the change is shared or a narrow run leaves a regression in doubt
 
 ### 4. Dependencies Are Correct
-- New packages are added to the right place: `dependencies` for runtime, `devDependencies` for build/test-only
-- Dependencies are installed via the repo's package manager — don't forget to actually run `pnpm install` (or equivalent)
-- No phantom dependencies — if your code imports it, it must be in `package.json` (don't rely on transitive installs)
-- Version ranges follow the repo's existing conventions (pinned, caret, tilde)
-- All peer dependency issues are resolved — install the required peers at the versions the package expects, not just the latest. Install output is not a reliable peer report: a no-op install (lockfile already up to date) prints no peer warnings. After adding or changing dependencies, run an explicit check for the pinned pnpm major (`packageManager`): on pnpm 11+, `pnpm peers check` (non-zero exit on issues; `--json` for automation, `--lockfile-only` to skip reading `node_modules`); pnpm 10 has no `peers` command, so run `pnpm install --resolution-only` and read its output, because by default it reports peer issues as warnings and still exits 0.
-- **Transitive peer dependencies can cause runtime failures that the compiler and linter miss.** pnpm's strict isolation means peer deps of your dependencies are not automatically available to Vite's bundler. If a dependency uses MUI, emotion, or another framework internally, your app must install those peer deps explicitly. When adding a new dependency, check its `peerDependencies` (and those of its direct dependencies) for packages your app doesn't already provide. A clean compile or type-check does not guarantee the app will run — missing peer deps surface as `Could not resolve "..."` errors at runtime.
+- New packages are added to the right scope: runtime vs. dev/test-only (`dependencies` vs. `devDependencies`, `[dependencies]` vs. `[dev-dependencies]`, `api` vs. `implementation`, test projects marked non-packable)
+- Dependencies are resolved and lockfiles updated via the repo's package manager (`pnpm install`, `cargo`, `go mod tidy`, `dotnet restore`, `pip`/`uv`, `./gradlew`, `swift package resolve`)
+- No phantom or undeclared dependencies — if your code imports it, the owning package manifest must declare it (don't rely on transitive installs), and workspace dependencies must preserve the repo's one-way DAG
+- Version ranges and catalog pins follow the repo's existing conventions
+- **In JavaScript/TypeScript repos:** all peer dependency issues are resolved — install the required peers at the versions the package expects, not just the latest. Install output is not a reliable peer report: a no-op install (lockfile already up to date) prints no peer warnings. After adding or changing dependencies, run an explicit check for the pinned pnpm major (`packageManager`): on pnpm 11+, `pnpm peers check` (non-zero exit on issues; `--json` for automation, `--lockfile-only` to skip reading `node_modules`); pnpm 10 has no `peers` command, so run `pnpm install --resolution-only` and read its output, because by default it reports peer issues as warnings and still exits 0.
+- **Transitive peer dependencies (JS/TS bundlers)** can cause runtime failures that the compiler and linter miss. pnpm's strict isolation means peer deps of your dependencies are not automatically available to Vite's bundler. If a dependency uses MUI, emotion, or another framework internally, your app must install those peer deps explicitly. When adding a new dependency, check its `peerDependencies` (and those of its direct dependencies) for packages your app doesn't already provide. A clean compile or type-check does not guarantee the app will run — missing peer deps surface as `Could not resolve "..."` errors at runtime.
 
 ### 5. Dev Server Starts and App Loads Cleanly (apps only)
 - If the project is an application with a dev server (`pnpm dev` or equivalent), start it and confirm it launches without errors

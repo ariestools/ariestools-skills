@@ -63,7 +63,7 @@ The repository hygiene helper ships inside `xy-development`. Its native Node tes
 
 ```
 skills/
-├── xy-development/        Layer 1 — TypeScript, Git, testing, workflow
+├── xy-development/        Layer 1 — language conventions (TypeScript, Rust, Go, C#/.NET, C/C++, Python, Kotlin, Swift), Git, testing, workflow
 │   ├── SKILL.md
 │   └── …
 ├── xy-toolchain/          Layer 2 — @ariestools/toolchain (xy CLI), configs, policy

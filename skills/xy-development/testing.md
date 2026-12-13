@@ -1,6 +1,6 @@
 # Testing Principles
 
-These are framework-agnostic testing principles. Specific frameworks, runners, spec layout, and tooling configuration are defined in the xy-toolchain skill ([Testing with Vitest](../xy-toolchain/testing.md)).
+These are framework-agnostic testing principles. Language-specific frameworks, runners, coverage tools, and test layouts live in each language file ([Rust](rust.md#testing-and-naming), [Go](go.md#testing), [C#/.NET](dotnet.md#testing), [C/C++](c-cpp.md#testing), [Python](python.md#testing), [Kotlin](kotlin.md#testing), [Swift](swift.md#testing)), and in the xy-toolchain skill for JavaScript/TypeScript ([Testing with Vitest](../xy-toolchain/testing.md)).
 
 ## Test Naming
 
@@ -73,13 +73,15 @@ If you find yourself mocking more than one or two things in a test, step back. E
 
 ## Coverage Strategy
 
-**100% coverage is an anti-goal.** Chasing a number leads to low-value tests that exist only to satisfy a metric.
+**Aim for 95% line coverage** (and **90% branch or region coverage** where the toolchain measures it) as the recommended target for production code.
 
-Focus on **critical paths** being covered rather than hitting a percentage target.
+**100% coverage is an anti-goal.** Chasing the final few percentage points leads to brittle, low-value tests that exist only to satisfy a metric on unreachable defensive paths, platform error shims, or thin glue code. A 95% target sets a high bar on real behavior while leaving honest headroom for code that is not worth contorting to test.
+
+**Repository CI gates are binding.** When a repository enforces an explicit coverage threshold in CI or names a different target in `AGENTS.md`, meeting that gate is part of the [Definition of Done](workflow.md#definition-of-done). Exclude dedicated test-helper packages, harnesses, and generated test fixtures from production coverage totals so the measurement reflects shipped runtime code.
 
 Prioritize:
 1. Happy paths — the main use cases that must work
-2. Edge cases with real consequences — boundary conditions, error handling for likely failures
+2. Edge cases with real consequences — boundary conditions, error handling for likely failures, and protocol/wire invariants
 3. Regression cases — any bug that was fixed should get a test to prevent recurrence
 
-Don't write tests purely to increase a coverage number. A test that doesn't protect against a real failure mode is maintenance cost without value.
+Write tests that protect against real failure modes, not tests that merely inflate a number.
