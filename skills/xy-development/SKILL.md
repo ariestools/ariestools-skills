@@ -3,7 +3,7 @@ name: xy-development
 description: "Core development standards for TypeScript, Rust, Go, C#/.NET, C/C++, Python, Kotlin, and Swift, plus Git workflow, safe branch/worktree/stash hygiene, deployment conventions, testing principles, behavior-preserving refactors, repository workflow, and the Definition of Done. Use when writing, reviewing, or refactoring code in any of those languages; writing tests; auditing or reorganizing a workspace's package graph; running build, lint, test, or dev commands; adding or upgrading dependencies; committing, branching, merging, releasing, or deploying; writing PRD acceptance criteria; or before declaring any task complete."
 metadata:
   # x-release-please-start-version
-  version: "0.1.15"
+  version: "0.1.16"
   # x-release-please-end
 ---
 
