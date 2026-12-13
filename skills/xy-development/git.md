@@ -57,7 +57,7 @@ If you find yourself writing "and" in a commit message, consider splitting it in
 
 ## Repository Hygiene
 
-Use LF line endings and case-sensitive filenames; never commit tool caches or generated output. See [xy-toolchain › Repository policy](../xy-toolchain/commands.md#repository-policy) for the enforcing command.
+Use LF line endings and case-sensitive filenames; never commit tool caches or generated output. On repositories built or tested on Windows, commit a `.gitattributes` enforcing LF line endings (`* text=auto eol=lf` and explicit `eol=lf` for shell scripts) so formatting checks and fixtures behave identically across operating systems. See [xy-toolchain › Repository policy](../xy-toolchain/commands.md#repository-policy) for the enforcing command in `@ariestools/toolchain` repos.
 
 For branch, worktree and stash audits or cleanup, read [Repository hygiene](repository-hygiene.md). Preserve useful unmerged work, verify recovery before removal, and keep integration/deployment branches unless their retirement is explicitly in scope.
 
@@ -109,4 +109,7 @@ Take the base branch from the repository's `AGENTS.md` when it names one. Otherw
 
 ## Releases
 
-Releases follow the repository's documented process. Never hand-edit version fields. When the owner directs a release in a trunk library repository, `pnpm xy deploy <level>` bumps and builds; commit the bumps if it left them uncommitted and create an annotated `vX.Y.Z` tag; `pnpm xy publish`; then push commits and tags. `xy deploy` alone neither tags nor publishes. See [xy-toolchain › Releasing](../xy-toolchain/commands.md#releasing-owner-directed).
+Releases follow the repository's documented process. Never hand-edit version fields owned by release automation.
+
+- In `@ariestools/toolchain` JS/TS trunk library repositories, when the owner directs a release, `pnpm xy version <level>` (deprecated alias `pnpm xy deploy <level>` before 11.1.0) bumps and builds; commit the bumps if it left them uncommitted and create an annotated `vX.Y.Z` tag (or let `pnpm xy publish` tag and trigger the CI release pipeline when `pipelines` is configured); otherwise run `pnpm xy publish` and push commits and tags. `xy version` / `xy deploy` alone neither tags nor publishes. See [xy-toolchain › Releasing](../xy-toolchain/commands.md#releasing-owner-directed).
+- In other ecosystems (Rust, Go, .NET, C/C++, Python, Kotlin, Swift), follow the repository's release workflow — typically keeping manifest/header versions in sync where required, pushing an annotated `vX.Y.Z` (or module-prefixed Go `module/vX.Y.Z`) tag, and letting CI build, test, checksum, and publish packages (crates.io, NuGet via OIDC, PyPI, GitHub Releases, JitPack, or SwiftPM tags).

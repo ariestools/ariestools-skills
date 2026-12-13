@@ -49,7 +49,7 @@ Then read only the authority for the task in hand, from the table below. Do not 
 | 3 | [ariestools-sdk-react](skills/ariestools-sdk-react/SKILL.md) | `@ariestools/sdk-react*` (the sdk-react monorepo): umbrella and subpaths, focused packages, peer matrix, import rule and context identity, house patterns, migration from `@xylabs/react-*` |
 | 3 | [ariestools-actor](skills/ariestools-actor/SKILL.md) | actor-kit (`@ariestools/actor`, `actor-engine`, `provider`, …), the cli-kit and browser-kit host kits, migration from `actor-system` and the retired `actor-cli` |
 | 2 | [xy-toolchain](skills/xy-toolchain/SKILL.md) | `@ariestools/toolchain` (`xy`, experimental `xyex`), configs, Vitest, deplint, policy, `xy work`, `xy agent` |
-| 1 | [xy-development](skills/xy-development/SKILL.md) | TypeScript, Git, testing principles, workflow, Definition of Done |
+| 1 | [xy-development](skills/xy-development/SKILL.md) | Language conventions (TypeScript, Rust, Go, C#/.NET, C/C++, Python, Kotlin, Swift), Git, repository hygiene, deployment, testing principles, workflow, refactoring, Definition of Done |
 | — | [xy-agent](skills/xy-agent/SKILL.md) | Cross-cutting: AGENTS.md entry point, tool adapters, `docs/` and `papers/` lifecycle, documentation audits |
 | — | [xy-product-plan](skills/xy-product-plan/SKILL.md) | Cross-cutting: product planning from idea to buildable plan. Discovery, the White, Yellow, Green, Red and Light papers, version pins and amendments, `docs/ROADMAP.md` with the MVP line, per-version PRDs |
 | — | [ariestools-architecture](skills/ariestools-architecture/SKILL.md) | Cross-cutting: protocol-governed autonomous, replaceable workers; independent discovery, evidence and reconciliation, safe concurrency, recovery, and scoped coordination justified by explicit invariants |
@@ -65,7 +65,7 @@ Each layered skill builds on the layers below it. `ariestools-sdk-react` and `ar
 | `pnpm sync:claude --out .preview/claude && jq empty .preview/claude/.claude-plugin/*.json` | Render the Claude marketplace tree and check its JSON parses |
 | `pnpm sync:codex --out .preview/codex && jq empty .preview/codex/.agents/plugins/marketplace.json .preview/codex/plugins/ariestools-skills/.codex-plugin/plugin.json` | Render the Codex tree and check its JSON parses |
 | `claude --plugin-dir .preview/claude` | Load the rendered plugin in a local Claude Code session |
-| `npx -p @ariestools/toolchain@11.0.2 xy agent lint` | Check this file, `CLAUDE.md` and `docs/` against the xy-agent convention. This repo has no toolchain dependency, so nothing runs it automatically |
+| `npx -p @ariestools/toolchain@11.2.3 xy agent lint` | Check this file, `CLAUDE.md` and `docs/` against the xy-agent convention. This repo has no toolchain dependency, so nothing runs it automatically |
 
 The scripts are plain Node with no dependencies, so there is nothing to install. Three traps bite repeatedly:
 
