@@ -6,14 +6,14 @@ metadata:
   version: "0.1.15"
   # x-release-please-end
   toolchain: ">=9.0.0"
-  verified-toolchain: 11.0.2
+  verified-toolchain: 11.2.3
 ---
 
 # XY Toolchain
 
 **Authority.** This skill is maintained only in [`ariestools/ariestools-skills`](https://github.com/ariestools/ariestools-skills). Copies under `XYOracleNetwork/xyo-skills` are redirect stubs — edit here, never there. If the repository also has `xylabs-*` skills, `.claude/rules/xylabs-*.md`, or `.claude/commands/xy-*.md` and `xylabs-*.md`, they are retired output of the removed `xy claude` command; this skill supersedes them. Since 10.1.2, `xy skills lint` reports them and `--fix` removes most of them ([legacy agent files](toolchain.md#legacy-agent-files-from-xy-claude)).
 
-**Toolchain versions.** This skill is verified against `@ariestools/toolchain` 11.0.2; anything not marked "(since X)" exists from 9.0.0. Find the installed version with `pnpm list @ariestools/toolchain --depth 0` (`pnpm xy --version` is reliable only from 10.0.6). A top-level command the installed version lacks prints `Command not found`. From 10.1.2 that exits 1; through 10.1.1, where newer commands are the ones missing, it exits 0, even under `--strict`. A missing subcommand may be silently ignored (for example, `xy node <typo>` prints only its banner and exits 0) or read as a package target, so check the output and the Version notes, not only the exit code. [Version notes](toolchain.md#version-notes) collects the gates.
+**Toolchain versions.** This skill is verified against `@ariestools/toolchain` 11.2.3; anything not marked "(since X)" exists from 9.0.0. Find the installed version with `pnpm list @ariestools/toolchain --depth 0` (`pnpm xy --version` is reliable only from 10.0.6). A top-level command the installed version lacks prints `Command not found`. From 10.1.2 that exits 1; through 10.1.1, where newer commands are the ones missing, it exits 0, even under `--strict`. A missing subcommand may be silently ignored (for example, `xy node <typo>` prints only its banner and exits 0) or read as a package target, so check the output and the Version notes, not only the exit code. [Version notes](toolchain.md#version-notes) collects the gates.
 
 **Skill identity.** When you present a plan, an acknowledgement, or a completion summary, state which skills informed it as `xy-toolchain v<version>`, and list each other active skill from this pack the same way. Read the version from this file's `metadata.version`, never from an example or from `verified-toolchain`.
 
@@ -41,7 +41,7 @@ Read when editing `xy.config.ts` (including which settings cascade from the root
 
 ### [Command and policy catalog](commands.md)
 
-Read when choosing between `xy` and `xyex` commands; running lifecycle or CI gates (`build`, `check`, `fix`, `test`); fixing `deplint` (package roles, `not-public`, placement/presence, `pick`), `api-exposure`, `publint`, `license`, `secure`, or repository-policy findings (including `nodeTrack`); checking AGENTS.md and docs with `xy agent` (since 10.1.1; `xy check` runs its `lint`, since 10.1.2 only when AGENTS.md exists or `commands.agentLint` is declared; the experimental `--fix-interactive` since 10.1.5); managing `xy skills` (tiers, package.json `xy.skills`, per-skill presence, `pick`); tracking work with `xy work` (GitHub Issues as the source of truth, explicit legacy-store migration, multi-folder `--workspace` scope); configuring `clean`; releasing with `deploy` and `publish` (`--tag`, `--defer`); maintaining dependencies (`install`, `reinstall`, `up`, `updo` with `commands.updo.ignoreDeps`); using other experimental `xyex` commands (`dead`, `plan`, `npm-org`, …); or setting rule levels and using `--rules`, `--json`, `--strict`, and automation behavior.
+Read when choosing between `xy` and `xyex` commands; running lifecycle or CI gates (`build`, `check`, `fix`, `test`); fixing `deplint` (package roles, `not-public`, placement/presence, `pick`), `api-exposure`, `publint`, `license`, `secure`, or repository-policy findings (including `nodeTrack` and `repo.runtime-pin`); checking AGENTS.md and docs with `xy agent` (since 10.1.1; `xy check` runs its `lint`, since 10.1.2 only when AGENTS.md exists or `commands.agentLint` is declared; the experimental `--fix-interactive` since 10.1.5); managing `xy skills` (tiers, package.json `xy.skills`, per-skill presence, `pick`); tracking work with `xy work` (GitHub Issues as the source of truth, explicit legacy-store migration, multi-folder `--workspace` scope); configuring `clean`; releasing with `version` (replacing deprecated `deploy` since 11.1.0), `publish` (tag mode with `pipelines`, or `--local` / `--tag` / `--defer`), and experimental `xyex publish pipeline`; maintaining dependencies (`install`, `reinstall`, `up`, `updo` with `commands.updo.ignoreDeps`); using other experimental `xyex` commands (`dead`, `plan`, `npm-org`, …); or setting rule levels and using `--rules`, `--json`, `--strict`, and automation behavior.
 
 ### [Plan tooling](plan.md)
 
@@ -63,7 +63,7 @@ Read when configuring Vitest (the `@ariestools/vitest-config` preset and its ver
 
 These are navigation links, not dependencies; each skill installs separately.
 
-- **[xy-development](../xy-development/SKILL.md)** — the base skill: TypeScript, Git, testing principles, and the Definition of Done. Install: `npx skills add ariestools/ariestools-skills --skill xy-development`.
+- **[xy-development](../xy-development/SKILL.md)** — the base skill: multi-language conventions (TypeScript, Rust, Go, C#/.NET, C/C++, Python, Kotlin, Swift), Git, testing principles, workflow, and the Definition of Done. Install: `npx skills add ariestools/ariestools-skills --skill xy-development`.
 - **[ariestools-sdk](../ariestools-sdk/SKILL.md)** — `@ariestools/sdk` utilities and specialist packages from `sdk-js`; it builds on this skill. Install: `npx skills add ariestools/ariestools-skills --skill ariestools-sdk`.
 - **[ariestools-sdk-react](../ariestools-sdk-react/SKILL.md)** — React UI on `@ariestools/sdk-react*`: packages, peers, the import rule and house patterns; it builds on this skill and its React profile. Install: `npx skills add ariestools/ariestools-skills --skill ariestools-sdk-react`, or, since 10.1.4, `pnpm xy skills pick --skill ariestools-sdk-react`, which also records it as required; `xy skills lint` requires it where `@ariestools/sdk-react*` packages are used ([`xy skills`](commands.md#xy-skills)).
 - **[ariestools-actor](../ariestools-actor/SKILL.md)** — actor-kit actors, providers and the actor engine, hosted by cli-kit or browser-kit; it builds on this skill. Install: `npx skills add ariestools/ariestools-skills --skill ariestools-actor`, or, since 10.1.4, `pnpm xy skills pick --skill ariestools-actor`, which also records it as required; `xy skills lint` requires it where actor-kit, cli-kit or browser-kit packages are used ([`xy skills`](commands.md#xy-skills)).
