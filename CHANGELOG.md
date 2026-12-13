@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.16](https://github.com/ariestools/ariestools-skills/compare/v0.1.15...v0.1.16) (2026-12-13)
+
+
+### Features
+
+* **skills:** multi-language xy-development and toolchain 11.2.3 verification ([7d503d8](https://github.com/ariestools/ariestools-skills/commit/7d503d8d813ce2afb21d90a77ea538aabb100f0b))
+* **xy-development:** add multi-language development standards ([9e668e9](https://github.com/ariestools/ariestools-skills/commit/9e668e977ebe86ef03179e41b1f3b3ab172dd3c5))
+* **xy-development:** add multi-language development standards ([97ea509](https://github.com/ariestools/ariestools-skills/commit/97ea50965c56ae61a8256b8fe03045582eee743f))
+
+
+### Bug Fixes
+
+* **skills:** verify xy-toolchain and xy-agent against toolchain 11.2.3 ([#65](https://github.com/ariestools/ariestools-skills/issues/65)) ([c32ea3a](https://github.com/ariestools/ariestools-skills/commit/c32ea3a29e824dfefe8ffe8a5075b783797bfb41))
+
 ## [0.1.15](https://github.com/ariestools/ariestools-skills/compare/v0.1.14...v0.1.15) (2026-11-20)
 
 
