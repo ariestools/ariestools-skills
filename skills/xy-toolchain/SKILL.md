@@ -1,6 +1,6 @@
 ---
 name: xy-toolchain
-description: "The Aries Tools TypeScript toolchain (@ariestools/toolchain) behind XY, XYO, and XL1 repositories — the stable xy and experimental xyex CLIs, xy.config.ts, and the shared ESLint, TypeScript, and Vitest configs. Use when setting up a repo or choosing a project profile; running or debugging build, lint, test, or xy check; configuring package output; fixing deplint or publint findings; linting AGENTS.md and docs with xy agent; supporting product planning (papers, roadmap, PRDs) with xy repo init and xyex plan; managing skills; tracking work with xy work; updating dependencies; auditing licenses or security; releasing packages; or interpreting xy command failures."
+description: "The Aries Tools TypeScript toolchain (@ariestools/toolchain) behind XY, XYO, and XL1 repositories — the stable xy and experimental xyex CLIs, xy.config.ts, and the shared ESLint, TypeScript, and Vitest configs. Use when setting up a repo or choosing a project profile; running or debugging build, lint, test, or xy check; configuring package output; fixing deplint or publint findings; linting AGENTS.md and docs with xy agent; supporting product planning (papers, roadmap, PRDs) with xy repo init and xyex plan; managing private skills or repository privacy policy; tracking work with xy work; updating dependencies; auditing licenses or security; releasing packages; or interpreting xy command failures."
 metadata:
   # x-release-please-start-version
   version: "0.1.16"
@@ -20,6 +20,8 @@ metadata:
 Use the active [`@ariestools/toolchain`](https://github.com/ariestools/toolchain) packages. Do not install the retired `@xylabs/*` compatibility names in new work.
 
 **Channels.** `xy` is semver-stable. `xyex` (since 9.2.0) is an experimental superset whose commands, flags, and config may change on a minor release. Prefer `xy`; run the commands that `pnpm xy --stability` marks experimental, such as `dead` and `plan`, as `pnpm xyex <cmd>` (before 9.2.0, see [channels](commands.md#stable-and-experimental-channels)).
+
+**Repository privacy.** Read the root `xy.config.ts` before editing, staging, building, installing skills or sharing output. Honor its `privacy` policy and [private skill rules](privacy.md), even when the installed CLI predates these checks. Keep `private-to-public` repositories private and every commit safe to make public. Never change visibility or publish as a side effect of policy compliance.
 
 Inspect the repository's `package.json`, lockfile, `xy.config.ts`, ESLint config, TypeScript configs, and test config before choosing commands. Prefer existing repository scripts; use the `xy` CLI directly when the repository exposes no narrower wrapper.
 
