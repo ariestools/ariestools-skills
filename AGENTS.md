@@ -77,7 +77,7 @@ Each layered skill builds on the layers below it. `ariestools-sdk-react` and `ar
 | `pnpm sync:claude --out .preview/claude && jq empty .preview/claude/.claude-plugin/*.json` | Render the Claude marketplace tree and check its JSON parses |
 | `pnpm sync:codex --out .preview/codex && jq empty .preview/codex/.agents/plugins/marketplace.json .preview/codex/plugins/ariestools-skills/.codex-plugin/plugin.json` | Render the Codex tree and check its JSON parses |
 | `claude --plugin-dir .preview/claude` | Load the rendered plugin in a local Claude Code session |
-| `pnpm --package=@ariestools/toolchain@11.2.3 dlx xy agent lint` | Check this file and its adapters against the xy-agent convention. This repo has no toolchain dependency, so nothing runs it automatically. `npx` fails here: the repo's `devEngines` accepts only pnpm |
+| `pnpm --package=@ariestools/toolchain@11.3.0 dlx xy agent lint` | Check this file and its adapters against the xy-agent convention. This repo has no toolchain dependency, so nothing runs it automatically. `npx` fails here: the repo's `devEngines` accepts only pnpm |
 
 The scripts are plain Node with no dependencies, so there is nothing to install. Three traps bite repeatedly:
 
