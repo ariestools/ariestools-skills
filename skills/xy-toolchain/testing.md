@@ -38,7 +38,7 @@ Do not write `"test": "vitest run"`. With it, `pnpm xy test @scope/package` defe
 
 ## Shared preset (`@ariestools/vitest-config`)
 
-Prefer [`@ariestools/vitest-config`](https://github.com/ariestools/toolchain/tree/main/packages/vitest-config) over copy-pasted Vitest projects, in monorepos and single-package repos alike. It is the Vitest-shaped sibling of the flat ESLint configs: one root config encodes node + optional real-Chromium browser projects, with environment routed by spec directory.
+Prefer [`@ariestools/vitest-config`](https://www.npmjs.com/package/@ariestools/vitest-config) over copy-pasted Vitest projects, in monorepos and single-package repos alike. It is the Vitest-shaped sibling of the flat ESLint configs: one root config encodes node + optional real-Chromium browser projects, with environment routed by spec directory.
 
 Install as a dev dependency at the repository root (add `-w` in a pnpm workspace). The peer is `vitest` ^5.0 (since 10.0.2; ^4.1 before), so pin `vitest` to match it (`vitest@^4.1` on an older toolchain). Add `@vitest/browser-playwright` and `playwright` only when browser projects are enabled. `@vitest/browser-playwright` peers on the exact installed `vitest` version, so upgrade the two together:
 

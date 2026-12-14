@@ -11,7 +11,7 @@
 - Do **not** import from package-internal paths such as `@ariestools/sdk/dist/...` or `#assert` (those `#` aliases are for the sdk package's own source tree).
 - Do **not** import from another package's `src/` in a published consumer.
 
-Types split too. In 9.0.1 the root's types come from `dist/node` or `dist/browser` and the subpaths' from `dist/neutral`, so a class with private or protected members (`AbstractCreatable`, `PromiseEx`, `Base`, `ApiClient`, …) imported both ways fails with TS2322. Once sdk-js builds with toolchain 10.0.9 or later, declarations are shared and tsc stops reporting the mismatch, but the runtime copies remain until sdk-js adopts `moduleLinkage: 'external'` (see [xy-toolchain compilation](../xy-toolchain/compilation.md#monolith-mode)).
+Types split too. In 9.0.1 the root's types come from `dist/node` or `dist/browser` and the subpaths' from `dist/neutral`, so a class with private or protected members (`AbstractCreatable`, `PromiseEx`, `Base`, `ApiClient`, …) imported both ways fails with TS2322. A package built with toolchain 10.0.9 or later shares those declarations, so tsc stops reporting the mismatch, but bundle linkage still loads two runtime copies (see [xy-toolchain compilation](../xy-toolchain/compilation.md#monolith-mode)). Import these classes from the root only.
 
 ## ESM only
 

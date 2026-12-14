@@ -1,6 +1,6 @@
 # Browser hosts (browser-kit)
 
-`@ariestools/browser-kit` runs one [actor engine](engine.md) system across browser realms. An **owner realm** (a page, a dedicated or shared worker, a service worker or an extension background) compiles the config and provisions providers once. Other realms **attach** through typed provider proxies and never resolve providers again. Source: [`ariestools/browser-kit`](https://github.com/ariestools/browser-kit); each package also ships its `README.md` in `node_modules`. Install and peers are in [overview.md](overview.md#install), Node floors in [runtime floors](overview.md#runtime-floors).
+`@ariestools/browser-kit` runs one [actor engine](engine.md) system across browser realms. An **owner realm** (a page, a dedicated or shared worker, a service worker or an extension background) compiles the config and provisions providers once. Other realms **attach** through typed provider proxies and never resolve providers again. Each package ships its `README.md` in `node_modules`. Install and peers are in [overview.md](overview.md#install), Node floors in [runtime floors](overview.md#runtime-floors).
 
 ## Packages
 
@@ -14,7 +14,7 @@
 
 All five are 2.0.0. The core package is environment-neutral: it imports no DOM, WebWorker, Node or extension API, so it also runs in Node. Each adapter owns only its realm's lifecycle and transport. Install it with the whole actor-kit 2.x family ([install](overview.md#install)).
 
-**XL1.** `@xyo-network/xl1-browser-system` (5.8.x; peers `@ariestools/actor`, `actor-model` and `browser-kit` ^2.0) is the XL1 integration. Use the launchers documented in [xyo-skills gateway-browser](https://github.com/XYOracleNetwork/xyo-skills/blob/main/skills/xl1-knowledge/gateway-browser.md), not the XL1 names in the browser-kit README.
+**XL1.** `@xyo-network/xl1-browser-system` (5.8.x; peers `@ariestools/actor`, `actor-model` and `browser-kit` ^2.0) is the XL1 integration. Use the launchers documented in [xyo-skills gateway-browser](https://github.com/XYOracleNetwork/xyo-skills/blob/main/skills/xl1-knowledge/gateway-browser.md).
 
 ## Owner realm
 

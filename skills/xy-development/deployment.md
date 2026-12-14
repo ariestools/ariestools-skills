@@ -11,13 +11,13 @@ Use `<environment>[-<component>]-<target>[-<build-mode>]`, with `beta` and `prod
 | `beta-vercel`, `prod-vercel` | Vercel retrieves the selected Git commit, builds it, and deploys it |
 | `beta-vercel-prebuilt`, `prod-vercel-prebuilt` | CI builds Vercel Build Output and uploads it with `vercel deploy --prebuilt` |
 | `beta-vercel-image`, `prod-vercel-image` | Reserved for an implemented route that deploys an actual CI-built OCI/container image |
-| `beta-homelab`, `prod-homelab` | The repository's homelab image/fleet route |
 | `beta-fly`, `prod-fly` | Fly deployment |
 | `beta-render`, `prod-render` | Render deployment |
+| `beta-<target>`, `prod-<target>` | Any other route the repository implements, such as a self-hosted image or fleet route, named after its target |
 
 The suffix identifies the delivery route. A Dockerfile built by Vercel still uses `-vercel`; `.vercel/output` alone is prebuilt output, not a container image. The name does not configure a provider: checked-in workflows and live branch/environment mappings must implement the named route. Do not invent a route or create branches for unused providers.
 
-When independently deployed components need different revision pointers, put the component before the provider suffix: `prod-app-vercel`, `beta-signer-vercel`, or `beta-legacy-vercel`. Use that qualifier to preserve an existing component's revision when the unqualified branch already belongs to a different deployment; do not overwrite or silently advance either pointer for naming tidiness.
+When independently deployed components need different revision pointers, put the component before the provider suffix: `prod-web-vercel`, `beta-api-vercel`, or `beta-admin-vercel`. Use that qualifier to preserve an existing component's revision when the unqualified branch already belongs to a different deployment; do not overwrite or silently advance either pointer for naming tidiness.
 
 Choose one normal route per environment/target. Deployment branches are pointers to the revisions to run, not separate feature-development histories. Keep normal development on the repository's existing development branches; updating the deployment pointer should not require manufacturing a merge commit or release packet.
 
@@ -39,7 +39,7 @@ Do not add a generic deployment framework merely to interpret branch names. Pref
 
 Inspect current branch SHAs, workflows, provider mappings, aliases and any GitHub environment/ruleset dependencies before changing a route. Prepare the matching source/configuration changes, preserve the selected revisions, and verify the final mappings and normal trigger. Rename workflow references and deployment documentation with the route; update obsolete repository instructions that the user's requested simplification supersedes.
 
-A naming change does not authorize moving an unrelated feature revision, changing public exposure, publishing packages, or altering custody. Use the user's actual migration/release authorization; branch creation can itself trigger a deployment. Keep any existing homelab fleet, image, admission and rollout behavior intact unless the user separately requests changes to it. A Vercel simplification is not a reason to modify shared homelab gates.
+A naming change does not authorize moving an unrelated feature revision, changing public exposure, publishing packages, or altering custody. Use the user's actual migration/release authorization; branch creation can itself trigger a deployment. Keep any other route's existing image, admission and rollout behavior intact unless the user separately requests changes to it. A Vercel simplification is not a reason to modify gates that other routes share.
 
 ## Compatibility and necessary coordination
 

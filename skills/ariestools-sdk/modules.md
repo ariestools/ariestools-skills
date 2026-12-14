@@ -55,7 +55,7 @@ import type { ApiConfig, Hex, Promisable } from '@ariestools/sdk/model'
 | `url` | `@ariestools/sdk/url` | URL helpers (node/browser conditional entry) |
 | `zod` | `@ariestools/sdk/zod` | Zod factories (`zodIsFactory`, `zodAsFactory`, `zodToFactory`, `zodAllFactory`, async variants) — requires `zod` ^4.6 |
 
-The published `exports` map is the source of truth if this table drifts; inspect `packages/sdk/package.json` in `sdk-js` or the installed package on disk.
+The published `exports` map is the source of truth if this table drifts; inspect `node_modules/@ariestools/sdk/package.json`.
 
 Take classes and module state only from the root: `ApiClient`, `Base` / `initDefaultLogger`, `AbstractCreatable`, `BaseEmitter` / `Events`, `ForgetPromise`, the logger classes, `PromiseEx` and `TimerScheduler`.
 
@@ -138,5 +138,4 @@ import {
 When unsure of an exact export name:
 
 1. Check the subpath's `dist/neutral/*.d.ts` in the installed package.
-2. Or open `packages/sdk/src/modules/<name>/` in `sdk-js`.
-3. Prefer named exports already used in the consuming monorepo over inventing wrappers.
+2. Prefer named exports already used in the consuming monorepo over inventing wrappers.

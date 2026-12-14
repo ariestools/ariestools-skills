@@ -1,12 +1,12 @@
 # Overview, packages and install
 
-Three private repositories publish this family under `@ariestools/*`. Each package ships its README at `node_modules/@ariestools/<pkg>/README.md`.
+Three repositories publish this family under `@ariestools/*`. Each package ships its README at `node_modules/@ariestools/<pkg>/README.md`.
 
 | Repository | Version | Publishes |
 |---|---|---|
-| [`ariestools/actor-kit`](https://github.com/ariestools/actor-kit) | 2.0.0 | The host-neutral engine: `provider-model`, `provider`, `actor-model`, `actor`, `actor-engine`, and the deprecated `actor-system` alias |
-| [`ariestools/cli-kit`](https://github.com/ariestools/cli-kit) | 2.1.0 | The Node process host: `cli-kit`, `cli-kit-node`, `cli-kit-yargs`, `cli-kit-daemon` |
-| [`ariestools/browser-kit`](https://github.com/ariestools/browser-kit) | 2.0.0 | The browser host: `browser-kit` and its `-page`, `-worker`, `-service-worker` and `-plugin` realm adapters |
+| `actor-kit` | 2.0.0 | The host-neutral engine: `provider-model`, `provider`, `actor-model`, `actor`, `actor-engine`, and the deprecated `actor-system` alias |
+| `cli-kit` | 2.1.0 | The Node process host: `cli-kit`, `cli-kit-node`, `cli-kit-yargs`, `cli-kit-daemon` |
+| `browser-kit` | 2.0.0 | The browser host: `browser-kit` and its `-page`, `-worker`, `-service-worker` and `-plugin` realm adapters |
 
 Every package is ESM only and declares `sideEffects: false`. actor-kit builds neutral output, cli-kit builds Node output, and browser-kit builds a neutral core with browser-only adapters.
 
@@ -75,9 +75,9 @@ browser-kit-plugin → browser-kit, browser-kit-worker
 | `cli-kit-yargs` | `cli-kit ~2.1.0`, `@types/yargs ~17.0.35` | `yargs ^18.2` |
 | `browser-kit` | `actor ~2.0.0` | `actor-system`, `actor-model`, `provider`, `provider-model` at `^1.3 \|\| ^2.0`; `zod ^4.6` |
 
-`actor` lists `@ariestools/sdk`, and `cli-kit` lists `@ariestools/actor-system`, in both `dependencies` and `peerDependencies`. That is deplint's `peer-with-default` placement (see [xy-toolchain commands](../xy-toolchain/commands.md#xy-deplint-package)): the dependency is the default install, and pnpm satisfies the peer from your tree when it can. In cli-kit's own lockfile, `actor` 2.0.0 resolves against SDK 8.1.8 and no SDK 9 is installed.
+`actor` lists `@ariestools/sdk`, and `cli-kit` lists `@ariestools/actor-system`, in both `dependencies` and `peerDependencies`. That is deplint's `peer-with-default` placement (see [xy-toolchain commands](../xy-toolchain/commands.md#xy-deplint-package)): the dependency is the default install, and pnpm satisfies the peer from your tree when it can.
 
-The qualified SDK lines are 8.1 (8.1.8), 8.3 (8.3.0) and 9.0 (9.0.0). The peer range also admits 8.2, which is not qualified. `actor` always installs `@ariestools/telemetry` ~9.0.x, so an SDK 8 app carries two telemetry copies (8.x through the SDK, 9.0.x through `actor`).
+The SDK peer range `^8.1 || ^9.0` admits any SDK from 8.1; use 9.0 for new work. `actor` always installs `@ariestools/telemetry` ~9.0.x, so an SDK 8 app carries two telemetry copies (8.x through the SDK, 9.0.x through `actor`).
 
 - Declare `@ariestools/sdk` yourself (`~9.0` for new work) and keep exactly one copy: `pnpm why @ariestools/sdk`.
 - Install `zod` (^4.6 satisfies every peer here) and `@opentelemetry/api` as [ariestools-sdk](../ariestools-sdk/overview.md#peers-and-side-dependencies) describes.
@@ -90,7 +90,7 @@ The qualified SDK lines are 8.1 (8.1.8), 8.3 (8.3.0) and 9.0 (9.0.0). The peer r
 | `cli-kit`, `cli-kit-node`, `cli-kit-yargs`, `browser-kit` and its four adapters | `>=26` | As declared |
 | `cli-kit-daemon` | `>=26.9.0` | Uses `node:ffi`, on by default from 26.9. macOS and Linux on arm64/x64 only; Windows daemon management is refused |
 
-Treat Node 26 as the family floor (26.9 for daemons). The repositories pin Volta 26.8.2 (actor-kit) and 26.9.0 (cli-kit, browser-kit). Engines are advisory unless the consuming repo enforces them; see the [ariestools-sdk runtime baseline](../ariestools-sdk/overview.md#runtime-baseline).
+Treat Node 26 as the family floor (26.9 for daemons). Engines are advisory unless the consuming repo enforces them; see the [ariestools-sdk runtime baseline](../ariestools-sdk/overview.md#runtime-baseline).
 
 ## Install
 
@@ -128,6 +128,6 @@ Install the whole 2.x family. browser-kit's peer range admits `actor-system` 1.3
 ## What this skill does not cover
 
 - **SDK utilities, build and React.** `@ariestools/sdk` belongs to [ariestools-sdk](../ariestools-sdk/SKILL.md). Build, lint, deplint, Vitest and Chromium belong to [xy-toolchain](../xy-toolchain/SKILL.md), including bin and library roles ([project-profiles.md](../xy-toolchain/project-profiles.md#package-roles-and-dependency-policy)) and test setup ([testing.md](../xy-toolchain/testing.md)). `@ariestools/sdk-react*` belongs to [ariestools-sdk-react](../ariestools-sdk-react/SKILL.md).
-- **XL1 and chain specializations** (chain locator wiring, `ChainActor`, wallet resolution, `@xyo-network/xl1-browser-system`, dapp-kit) stay domain-side in the [xyo-skills](https://github.com/XYOracleNetwork/xyo-skills/blob/main/skills/xl1-knowledge/gateway-browser.md) pack. `@xyo-network/chain-actor-model`, which actor-kit's docs name as their home, is not on npm.
-- **`@ariestools/cli`** is the `aries` operator CLI, not a kit. It is UNLICENSED, exposes only a `./datalake` client as a library, and bundles cli-kit and actor rather than depending on them. You meet it when XL1 local chain and datalake tests run `pnpm add -D @ariestools/cli`; see [xyo-skills local chain and datalake](https://github.com/XYOracleNetwork/xyo-skills/blob/main/skills/xl1-testing/local-chain-datalake.md) and `aries --help`.
-- **Stale upstream docs.** Several upstream READMEs and actor-kit's `ARCHITECTURE.md` lag the code: the host-kit READMEs use `ActorSystem*` names, actor-kit's README names a Node version below its pin, and `ARCHITECTURE.md` promises `runActorsService`, `runActorOnce` and `buildCatalogActors` in cli-kit, which has none of them. When a README disagrees with this skill, trust this skill and the shipped `.d.ts` files.
+- **XL1 and chain specializations** (chain locator wiring, `ChainActor`, wallet resolution, `@xyo-network/xl1-browser-system`, dapp-kit) stay domain-side in the [xyo-skills](https://github.com/XYOracleNetwork/xyo-skills/blob/main/skills/xl1-knowledge/gateway-browser.md) pack.
+- **`@ariestools/cli`** is the `aries` operator CLI, not a kit. It is UNLICENSED and has no library exports. You meet it when XL1 local chain and datalake tests run `pnpm add -D @ariestools/cli`; see [xyo-skills local chain and datalake](https://github.com/XYOracleNetwork/xyo-skills/blob/main/skills/xl1-testing/local-chain-datalake.md) and `aries --help`.
+- **Stale upstream docs.** Several upstream READMEs lag the code: the host-kit READMEs still use `ActorSystem*` names. When a README disagrees with this skill, trust this skill and the shipped `.d.ts` files.

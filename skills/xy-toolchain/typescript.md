@@ -106,7 +106,7 @@ pnpm add -D @types/node
 
 ## Neutral ambient globals (`@ariestools/lib-neutral`)
 
-For packages that claim an environment-neutral runtime (browser + Node common surface), use [`@ariestools/lib-neutral`](https://github.com/ariestools/toolchain/tree/main/packages/lib-neutral) instead of `@types/node` or DOM libs.
+For packages that claim an environment-neutral runtime (browser + Node common surface), use [`@ariestools/lib-neutral`](https://www.npmjs.com/package/@ariestools/lib-neutral) instead of `@types/node` or DOM libs.
 
 It is a types-only package: ambient globals for a curated subset of the [WinterTC Minimum Common Web Platform API](https://min-common-api.proposal.wintertc.org/), typed with signatures valid in every environment.
 

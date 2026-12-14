@@ -2,14 +2,28 @@
 
 `ariestools-skills` is the source of truth for the Aries Tools agent skills. It holds eight skills under [skills/](skills/) (`xy-development`, `xy-toolchain`, `ariestools-sdk`, `ariestools-sdk-react`, `ariestools-actor`, `xy-agent`, `xy-product-plan` and `ariestools-architecture`), the marketplace pipeline under [scripts/marketplace-sync/](scripts/marketplace-sync/), and a zero-dependency validator. Skills.sh installs straight from this repo; release automation renders the Claude and Codex marketplace mirrors from it. There is no application code and no product scaffold here: XL1/XYO domain skills live in [XYOracleNetwork/xyo-skills](https://github.com/XYOracleNetwork/xyo-skills). This file is the entry point for every agent session; read it in full before acting.
 
-One rule governs the rest: **change a skill only under `skills/` in this repository, and only with facts you have checked against the source it describes.** Every other copy (the marketplace mirrors, Skills.sh installs, the redirect stubs in xyo-skills) is generated or downstream, so a fix made there is lost or forks the skill.
+Two rules govern the rest. First, **this repository and everything it ships are public, so add only public knowledge** ([Public content only](#public-content-only)). Second, **change a skill only under `skills/` in this repository, and only with facts you have checked against the source it describes.** Every other copy (the marketplace mirrors, Skills.sh installs, the redirect stubs in xyo-skills) is generated or downstream, so a fix made there is lost or forks the skill.
+
+## Public content only
+
+This repository is public, and so is everything it ships. Skills.sh installs the skills straight from GitHub, release automation publishes them to the public Claude and Codex marketplaces, and anyone can read the README, this file and the whole git history. **Add only public knowledge**: facts a reader can check against public sources, such as a published npm package (its README, type declarations, compiled code and CLI output), a public repository or a published standard.
+
+Most packages the skills describe are public on npm, but their source repositories are private. Checking a claim against that source, as the authority table asks, is fine. Publishing what only the source shows is not: describe the behavior a user of the published package can observe, never how the private repository is laid out, built or run.
+
+Never add, to a skill or anywhere else in this repository:
+
+- A link to a private repository or a file in one. It fails for every reader. Link the package's npm page (`https://www.npmjs.com/package/<name>`) or name the command that prints the same information.
+- Material that exists only in a private repository or internal system: internal documents and design notes, issues, pull requests, commit hashes, file paths and line numbers in private source, branch names, CI and release details, unreleased features, plans and roadmaps.
+- The name of an internal product, codename, customer, partner or person, or of a private repository that no published package already names; business, financial or legal information; internal hostnames, domains, accounts or credentials; absolute machine paths.
+- An example lifted from a private project. Use a neutral placeholder (`example.com`, `Acme`, `<product>`).
+
+Audits of the skills against private source are working material, not repository content: keep their records outside this repository. When you cannot tell whether something is public, leave it out and ask the owner.
 
 ## Orient before acting
 
 1. This file.
 2. The `SKILL.md` router of the skill you are changing, then only the sub-files it routes to for your task. Where a router names the toolchain, SDK or kit versions its content was verified against, check new claims against those versions.
 3. [DEVELOPMENT.md](DEVELOPMENT.md) when the task involves local plugin previews, releases or branching.
-4. The newest audit under [docs/evidence/](docs/evidence/) only when the task cites audit findings. It is dated: check a claim against `git log` and the source repos before acting on it.
 
 Then read only the authority for the task in hand, from the table below. Do not read every skill end to end to make a scoped change.
 
@@ -19,12 +33,11 @@ Then read only the authority for the task in hand, from the table below. Do not 
 | --- | --- | --- |
 | Skill content, triggers or frontmatter | [skills/](skills/), one `SKILL.md` router plus sub-files per skill | Source of truth. The only editable copy of the eight skills |
 | Shared distributed architecture preference | [ariestools-architecture](skills/ariestools-architecture/SKILL.md); product Yellow Papers and decision records for the actual protocol | The skill establishes the default and review criteria. Product documents name invariants, fault assumptions and justified coordination |
-| Facts about the `xy` CLI, the SDK, sdk-react or the actor and host kits | The source of the `toolchain`, `sdk-js`, `sdk-react`, `actor-kit`, `cli-kit` and `browser-kit` repositories in the `ariestools` GitHub organization, at the version the skill names; npm for published versions, peers and deprecations | Ground truth. A skill that disagrees with the source is the defect. Their READMEs can lag the code |
+| Facts about the `xy` CLI, the SDK, sdk-react or the actor and host kits | The source of the `toolchain`, `sdk-js`, `sdk-react`, `actor-kit`, `cli-kit` and `browser-kit` repositories in the `ariestools` GitHub organization, at the version the skill names; npm for published versions, peers and deprecations | Ground truth. A skill that disagrees with the source is the defect. Their READMEs can lag the code. These repositories are private: verify against them, but write only what the published package shows |
 | Marketplace listing text and manifests | [metadata.json](scripts/marketplace-sync/metadata.json) and the renderers beside it | Source of truth for both mirrors. Its `version` belongs to release-please |
 | What CI rejects in a skill | [validate-skills.mjs](scripts/validate-skills.mjs) | Normative. CI runs it on pull requests and on pushes to `main` and `develop`, and with `--upstream` on pull requests into `main` |
 | Install instructions and the human overview | [README.md](README.md) | Reference, not policy. This file wins where they differ |
 | Previews, releases and branching | [DEVELOPMENT.md](DEVELOPMENT.md) | Reference. This file wins where they differ |
-| Past audits of the skills | [docs/evidence/](docs/evidence/), superseded runs in [docs/archive/](docs/archive/) | Dated records of what was true at a named commit. Cite them; never edit one to match new content |
 | Mirrors and stubs elsewhere | `ariestools-claude-plugin`, `ariestools-codex-plugin` and the xyo-skills stubs | Generated or downstream. Never authoritative, never edited by hand |
 
 ## Repository map
@@ -36,10 +49,9 @@ Then read only the authority for the task in hand, from the table below. Do not 
 | [scripts/validate-skills.mjs](scripts/validate-skills.mjs) | The skill validator | Keep it zero-dependency; CI runs it with plain `node` |
 | [assets/](assets/) | Logo and icon copied into both plugins | Referenced by `metadata.json` |
 | [.github/workflows/](.github/workflows/) | Validation, PR-title lint, release and sync jobs | A new skill needs an entry in the expected skill list in `validate-plugins.yml`, checked in both rendered trees |
-| [docs/](docs/) | Dated audit evidence and its archive | Evidence is immutable; a new run is a new file. `docs/README.md` is a generated index (`xy agent index`), never hand-written |
 | [CHANGELOG.md](CHANGELOG.md), [version.txt](version.txt), [.release-please-manifest.json](.release-please-manifest.json), [release-please-config.json](release-please-config.json) | Release state and config | Owned by release-please. A new skill's `SKILL.md` goes in `extra-files` |
 | `.preview/` | Local render output | Generated and gitignored. Never commit it |
-| [CLAUDE.md](CLAUDE.md) | Claude Code adapter | Only `@AGENTS.md`. Write guidance here, not there |
+| [CLAUDE.md](CLAUDE.md), [GEMINI.md](GEMINI.md) | Claude Code and Gemini CLI adapters | Only the `@AGENTS.md` import. Write guidance here, not there |
 
 ## Skill layers
 
@@ -65,7 +77,7 @@ Each layered skill builds on the layers below it. `ariestools-sdk-react` and `ar
 | `pnpm sync:claude --out .preview/claude && jq empty .preview/claude/.claude-plugin/*.json` | Render the Claude marketplace tree and check its JSON parses |
 | `pnpm sync:codex --out .preview/codex && jq empty .preview/codex/.agents/plugins/marketplace.json .preview/codex/plugins/ariestools-skills/.codex-plugin/plugin.json` | Render the Codex tree and check its JSON parses |
 | `claude --plugin-dir .preview/claude` | Load the rendered plugin in a local Claude Code session |
-| `npx -p @ariestools/toolchain@11.2.3 xy agent lint` | Check this file, `CLAUDE.md` and `docs/` against the xy-agent convention. This repo has no toolchain dependency, so nothing runs it automatically |
+| `pnpm --package=@ariestools/toolchain@11.2.3 dlx xy agent lint` | Check this file and its adapters against the xy-agent convention. This repo has no toolchain dependency, so nothing runs it automatically. `npx` fails here: the repo's `devEngines` accepts only pnpm |
 
 The scripts are plain Node with no dependencies, so there is nothing to install. Three traps bite repeatedly:
 
@@ -100,6 +112,7 @@ CI: `validate-plugins.yml` (render both trees, manifest and tree checks, `valida
 
 ## Failures: what NOT to do
 
+- Do not add private knowledge: no links into private repositories, no internal names, paths or plans, nothing a reader cannot check against a public source ([Public content only](#public-content-only)).
 - Do not edit the marketplace mirrors or commit `.preview/`. Release automation writes the mirrors; a manual change is overwritten on the next release.
 - Do not hand-edit versions: `version.txt`, `.release-please-manifest.json`, the `version` in `metadata.json`, `CHANGELOG.md`, or a `metadata.version` line or `# x-release-please-version` marker in a `SKILL.md`.
 - Do not change a skill's frontmatter `name`. Installs, lockfiles and cross-skill links key on it.
@@ -109,4 +122,4 @@ CI: `validate-plugins.yml` (render both trees, manifest and tree checks, `valida
 - Do not run `npx skills add … --all`, or target the OpenClaw agent, from inside this checkout. OpenClaw's project skills directory is `skills/`, and Skills.sh deletes an existing `skills/<name>` before linking, replacing the source with a symlink.
 - Do not put symlinks under `skills/`; the validator rejects them and the renderers would copy them.
 - Do not write audit references, finding ids, dates or absolute paths into skill text, and do not link from a skill to anything outside `skills/`; installed copies cannot resolve it.
-- Do not bump `metadata.verified-toolchain`, or the prose and `npx` pin that repeat it, without re-verifying the skills against that version's source. Add its row to the xy-toolchain Version notes when it changes anything the skills describe.
+- Do not bump `metadata.verified-toolchain`, or the prose and command pin that repeat it, without re-verifying the skills against that version's source. Add its row to the xy-toolchain Version notes when it changes anything the skills describe.

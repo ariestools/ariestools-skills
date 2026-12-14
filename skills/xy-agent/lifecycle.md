@@ -6,18 +6,18 @@ Every document under `docs/`, `papers/`, and `specs/` carries YAML front matter.
 
 ```yaml
 ---
-title: "Gate 1 — Find the Remote (virtual): specification"
+title: "Gate 1 — Offline sync: specification"
 kind: spec
 state: normative
 version: "1.0"
-date: "2026-08-22"
-reviewed: "2026-08-22"
-commit: "c3efe88"
-amends: [{ date: "2026-09-03", change: "fixed broken link to the runbook" }]
-status: "ratified by the owner 2026-08-22; supersedes MVP_Refocus.md §2"
+date: "2026-01-15"
+reviewed: "2026-01-15"
+commit: "a1b2c3d"
+amends: [{ date: "2026-02-03", change: "fixed broken link to the runbook" }]
+status: "ratified by the owner 2026-01-15; supersedes docs/plans/OLD.md §2"
 supersededBy: "docs/plans/NEW.md"
-workItems: [XYW-20260828-44CAFA]
-audience: "Project owner; engineering thread"
+workItems: [XYW-20260115-A1B2C3]
+audience: "Maintainers"
 ---
 ```
 
@@ -38,7 +38,7 @@ Front matter is the leading `---` block, closed by another `---`. Since toolchai
 
 **What the linter checks.** `xy agent lint` (run by `xy check` where `AGENTS.md` exists or `commands.agentLint` is declared, since toolchain 10.1.2; 10.1.1 runs it in every repository) checks only that each Markdown file under `docs/`, `papers/` and `specs/`, other than a `README.md`, has front matter with a `kind`. It validates no values and none of the per-kind fields above, apart from requiring a `state` on decision records and a version, status and date for each paper, in its front matter or visible header; keeping them right is the author's job. `--fix` gives a file with no front matter, and since toolchain 10.1.5 one whose front matter has no `kind`, the `kind` its folder implies (`decision`, `evidence`, `runbook` or `plan` under `docs/`, `paper`, `spec`) and builds the index from it in the same run; a file elsewhere, such as a handoff at the `docs/` root, keeps its warning until you write the front matter.
 
-Where a document already shows a visible header block under its H1 (`- **Version:** 0.4.6-draft`), keep it — papers in particular benefit from wearing their status on their face. Just keep the two consistent. `papers.header` reads labeled fields above a paper's first thematic break as its header, and since 10.2.0 reports a version or date there that differs from the front matter.
+Where a document already shows a visible header block under its H1 (`- **Version:** 1.2.0-draft`), keep it — papers in particular benefit from wearing their status on their face. Just keep the two consistent. `papers.header` reads labeled fields above a paper's first thematic break as its header, and since 10.2.0 reports a version or date there that differs from the front matter.
 
 ## The state vocabulary
 
@@ -57,9 +57,9 @@ Where a document already shows a visible header block under its H1 (`- **Version
 
 ## Decision records
 
-One decision per file in `docs/decisions/`. In a new repository, name it `<PREFIX>-D0001-kebab-title.md`, where `PREFIX` is the repository's short code (`CC`, `IMM`, `EK`). In an existing one, keep its scheme and write the id exactly as the repository already cites it, zero-padded to the same width (`CC-D021-kebab-title.md`, `ADR-0006-kebab-title.md`, `D-004-kebab-title.md`). Put the id in the filename — decisions get cited across documents, and an id that lives only in prose cannot be found.
+One decision per file in `docs/decisions/`. In a new repository, name it `<PREFIX>-D0001-kebab-title.md`, where `PREFIX` is the repository's short code (`ABC`, `XYZ`, `OPS`). In an existing one, keep its scheme and write the id exactly as the repository already cites it, zero-padded to the same width (`ABC-D021-kebab-title.md`, `ADR-0006-kebab-title.md`, `D-004-kebab-title.md`). Put the id in the filename — decisions get cited across documents, and an id that lives only in prose cannot be found.
 
-`xy agent lint` (decisions.naming) warns when `docs/decisions/` mixes naming schemes or a record has no `state`. It checks ids for duplicates and gaps in `0001-…`, `ADR-0001-…` and prefixed names such as `CC-D021-…`. Other schemes, such as `D-004-…`, pass unchecked, so keep their ids unique and contiguous yourself. Since 10.2.0 it counts archived records too (under `docs/archive/decisions/`, or anywhere in `docs/archive/` with `kind: decision`), so archiving a superseded decision leaves no gap, and it ignores a file in `docs/decisions/` marked as another kind, such as a `kind: handoff` stub.
+`xy agent lint` (decisions.naming) warns when `docs/decisions/` mixes naming schemes or a record has no `state`. It checks ids for duplicates and gaps in `0001-…`, `ADR-0001-…` and prefixed names such as `ABC-D021-…`. Other schemes, such as `D-004-…`, pass unchecked, so keep their ids unique and contiguous yourself. Since 10.2.0 it counts archived records too (under `docs/archive/decisions/`, or anywhere in `docs/archive/` with `kind: decision`), so archiving a superseded decision leaves no gap, and it ignores a file in `docs/decisions/` marked as another kind, such as a `kind: handoff` stub.
 
 A decision record is **immutable once accepted**. Revisit a decision by writing a new one that supersedes it; do not edit history into agreement with the present.
 
@@ -70,7 +70,7 @@ Every record carries:
 - **Consequences** — what this now commits the project to, including what it forecloses.
 - **Revisit triggers** — the concrete conditions under which this should be reconsidered.
 
-**Revisit triggers are the field that matters most and the one most often omitted.** Without them, nobody can tell a still-correct decision from a fossil, and an audit cannot either. Write them as observable conditions: *"Review when a second real runtime adapter appears, or when external consumers require a stable composition facade."*
+**Revisit triggers are the field that matters most and the one most often omitted.** Without them, nobody can tell a still-correct decision from a fossil, and an audit cannot either. Write them as observable conditions: *"Review when a second storage backend is added, or when p95 read latency exceeds 200 ms."*
 
 Keep `docs/decisions/README.md` as a hand-kept register — id, linked title, state, date. The generated index does not count as a link (`docs.orphan`), so a record that no other document names warns, and the register is what names it.
 

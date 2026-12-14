@@ -26,7 +26,7 @@ Since 9.2.0 the toolchain package ships two binaries:
 | `xy` | Semver-stable. Breaking changes to commands, flags, or stable `xy.config.ts` fields need a major release. |
 | `xyex` | Experimental superset of `xy`. Experimental commands, their flags, and their config may change or disappear on a minor release. |
 
-- `pnpm xy --stability` (add `--json`) lists the tier of every command, package, and experimental config surface. Treat it and the toolchain's [STABILITY.md](https://github.com/ariestools/toolchain/blob/main/docs/STABILITY.md) as the source of truth.
+- `pnpm xy --stability` (add `--json`) lists the tier of every command, package, and experimental config surface. Treat it as the source of truth.
 - Run `pnpm xyex <cmd>` only for commands the catalog marks experimental. Prefer `xy` in scripts, CI, and examples.
 - Experimental commands still run under `xy` with a warning; that path may become a hard error in a future major.
 - 9.0.x and 9.1.x have no `xyex` binary; run the same commands as `pnpm xy <cmd>` there.
@@ -86,7 +86,7 @@ The table says what each command includes. It is not a list of commands to run o
 
 ### CI gates
 
-The Aries Tools library repos run this sequence with `NODE_OPTIONS=--max-old-space-size=8192`:
+A CI sequence that works for large monorepos, run with a raised heap such as `NODE_OPTIONS=--max-old-space-size=8192`:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -96,7 +96,7 @@ pnpm xy test
 ```
 
 - Take the Node version from the repository (for example `node-version-file: package.json`) rather than hard-coding it.
-- `--jobs` defaults to the runner's core count, and every lint worker inherits `NODE_OPTIONS`, so a large heap multiplied by many workers can exhaust runner memory; that is why these repos pass `--jobs 1`. `xy test` ignores `--jobs`.
+- `--jobs` defaults to the runner's core count, and every lint worker inherits `NODE_OPTIONS`, so a large heap multiplied by many workers can exhaust runner memory; pass `--jobs 1` when it does. `xy test` ignores `--jobs`.
 - A fresh checkout has no `.xy/cache/incremental` snapshot, so `xy build` runs in full. Do not restore a stale `.xy/cache`.
 - Never pass `--fix` in CI.
 
@@ -413,7 +413,7 @@ This heading is retained for older links. On 10.3.0 and earlier, experimental `x
 
 #### Multi-folder editor workspaces
 
-Work commands accept `--workspace`, `--workspace-file <path>` (implies workspace scope), and `--repo <name>` to select repositories in an actual `*.code-workspace`. Use `--from` with `move` when an id is ambiguous. For example, `pnpm xy work list --workspace --repo toolchain`. Do not invent a cross-repository move without that layout and authorization.
+Work commands accept `--workspace`, `--workspace-file <path>` (implies workspace scope), and `--repo <name>` to select repositories in an actual `*.code-workspace`. Use `--from` with `move` when an id is ambiguous. For example, `pnpm xy work list --workspace --repo api`. Do not invent a cross-repository move without that layout and authorization.
 
 ## Clean
 
