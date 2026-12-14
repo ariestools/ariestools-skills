@@ -1,6 +1,6 @@
 # Migration
 
-Move the actor family and both host kits to 2.x in one change, because a 1.x host kit next to actor-kit 2.0 pulls in a second engine. actor-kit's ARCHITECTURE.md says three `@ariestools/actor-cli` helpers moved to cli-kit; none shipped there, so use the replacements below.
+Move the actor family and both host kits to 2.x in one change, because a 1.x host kit next to actor-kit 2.0 pulls in a second engine. The `@ariestools/actor-cli` helpers have no counterpart in cli-kit, so use the replacements below.
 
 ## Version map
 

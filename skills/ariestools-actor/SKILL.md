@@ -11,7 +11,7 @@ metadata:
 
 **Authority.** This skill is maintained only in [`ariestools/ariestools-skills`](https://github.com/ariestools/ariestools-skills); edit there, not in installed copies.
 
-**Versions.** Verified against actor-kit 2.0.0 (`@ariestools/actor`, `actor-model`, `actor-engine`, `actor-system`, `provider`, `provider-model`), `@ariestools/cli-kit` 2.1.0 and `@ariestools/browser-kit` 2.0.0, with `@ariestools/sdk` 9.0.1. The sources are the private [`ariestools/actor-kit`](https://github.com/ariestools/actor-kit), [`ariestools/cli-kit`](https://github.com/ariestools/cli-kit) and [`ariestools/browser-kit`](https://github.com/ariestools/browser-kit) repositories; their READMEs lag the code ([stale upstream docs](overview.md#what-this-skill-does-not-cover)).
+**Versions.** Verified against actor-kit 2.0.0 (`@ariestools/actor`, `actor-model`, `actor-engine`, `actor-system`, `provider`, `provider-model`), `@ariestools/cli-kit` 2.1.0 and `@ariestools/browser-kit` 2.0.0, with `@ariestools/sdk` 9.0.1. Each package ships its README in `node_modules`, and those READMEs lag the code ([stale upstream docs](overview.md#what-this-skill-does-not-cover)).
 
 **Skill identity.** When you present a plan, an acknowledgement, or a completion summary, state which skills informed it as `ariestools-actor v<version>`, and list each other active skill from this pack the same way. Read the version from this file's `metadata.version`, never from an example.
 

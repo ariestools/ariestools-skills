@@ -133,7 +133,7 @@ The setting is experimental, and shared examples must not require it. When a rep
 
 ## Monolith mode
 
-Use monolith mode when one published package hosts logical modules under `src/modules/<name>` and must expose stable subpaths without maintaining many publishable packages. `@ariestools/sdk` is built this way: `packages/sdk/xy.config.ts` in ariestools/sdk-js is the full reference, and `packages/sdk-react-core/xy.config.ts` in ariestools/sdk-react is the browser and React reference.
+Use monolith mode when one published package hosts logical modules under `src/modules/<name>` and must expose stable subpaths without maintaining many publishable packages. `@ariestools/sdk` is built this way, and `@ariestools/sdk-react-core` is the browser and React example: an installed copy's `package.json` `exports` and `imports` and its `dist/` layout show the result.
 
 Configure `compile.monolith`:
 

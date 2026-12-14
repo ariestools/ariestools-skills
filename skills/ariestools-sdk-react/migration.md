@@ -40,7 +40,7 @@ Core 12.0.1 has a root and 22 subpaths, each a pure forward to one focused subpa
 
 - **User events.** `UserEventsContext`, `UserEventsProvider`, `useUserEvents`, `DebugUserEventsContext`, the `UserEventHandler` interface and the field types (`FunnelStartedFields`, `TestStartedFields`, `UserClickFields`, `ViewContentFields`) live in `@ariestools/sdk-react-foundation/user-events` since 11.1.0. The `/pixel` exports of the same names are `@deprecated` aliases of those objects, so they still work, but new code imports the foundation subpath. The umbrella has no `/user-events` subpath, so an app adds `@ariestools/sdk-react-foundation` (at the umbrella's version) to its own dependencies to import it. In 10.x the handler type came from `@xylabs/pixel`; foundation's `UserEventHandler` is a structural interface that `@ariestools/pixel` handlers satisfy. See [where user events live](imports.md#where-user-events-live).
 - **Error reporting.** `ErrorReporterProvider` and `ThrownErrorBoundary` keep their `rollbar` prop, but it is typed as the structural `ErrorReporter` (`{ error(error: unknown): unknown }`) instead of the `rollbar` package's class. A Rollbar instance still fits, and `rollbar` is no longer a peer.
-- **Export names.** Comparing the declared exports (`export const|function|class|interface|type`) in sdk-react's sources at 10.0.5 and 12.0.1, without the Mixpanel and invertible-theme packages, finds no removed names and eight added ones: `ErrorReporter`, `UserEventHandler`, `FunnelStartedFields`, `TestStartedFields`, `UserClickFields`, `ViewContentFields`, `ThrownErrorBoundaryInner` and `ErrorLocation`. The comparison does not cover `export { … }` lists or signature changes, so type-check after rewriting imports.
+- **Export names.** Between 10.0.5 and 12.0.1, leaving out the Mixpanel and invertible-theme packages, no declared export (`export const|function|class|interface|type`) was removed and eight were added: `ErrorReporter`, `UserEventHandler`, `FunnelStartedFields`, `TestStartedFields`, `UserClickFields`, `ViewContentFields`, `ThrownErrorBoundaryInner` and `ErrorLocation`. The comparison does not cover `export { … }` lists or signature changes, so type-check after rewriting imports.
 
 ### Mixpanel
 
@@ -93,7 +93,7 @@ sdk-react moved from `react-router-dom` to `react-router` in 11.1.1. There is no
 
 - **10.0.2:** first `@ariestools/sdk-react`. From this version, `@xylabs/sdk-react` and the `@xylabs/react-<module>` packages are deprecated shims over it.
 - **11.0.0:** the sdk-js 8 line (`@ariestools/sdk`, `@ariestools/pixel` and `@ariestools/eth-address` ^8.0 replace `@ariestools/sdk` ^7 and the `@xylabs/pixel` and `@xylabs/eth-address` peers).
-- **11.0.1:** `-core`, `-app`, `-analytics` and `-crypto` first published. This is also the last `@xylabs/*` shim release; 11.0.2 deleted the shims from the repo.
+- **11.0.1:** `-core`, `-app`, `-analytics` and `-crypto` first published. This is also the last `@xylabs/*` shim release.
 - **11.1.0:** core split into foundation, ui, identicon, json-viewer, motion and number-status, with user events moved to foundation. Core becomes an npm-deprecated forwarding facade.
 - **11.1.1:** `react-router` replaces `react-router-dom`.
 - **11.1.6:** the `@ariestools/sdk ^8.1` peer dropped from the umbrella and core, and from foundation, ui, app, analytics, crypto, motion and number-status. It has stayed undeclared since.

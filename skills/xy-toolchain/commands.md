@@ -26,7 +26,7 @@ Since 9.2.0 the toolchain package ships two binaries:
 | `xy` | Semver-stable. Breaking changes to commands, flags, or stable `xy.config.ts` fields need a major release. |
 | `xyex` | Experimental superset of `xy`. Experimental commands, their flags, and their config may change or disappear on a minor release. |
 
-- `pnpm xy --stability` (add `--json`) lists the tier of every command, package, and experimental config surface. Treat it and the toolchain's [STABILITY.md](https://github.com/ariestools/toolchain/blob/main/docs/STABILITY.md) as the source of truth.
+- `pnpm xy --stability` (add `--json`) lists the tier of every command, package, and experimental config surface. Treat it as the source of truth.
 - Run `pnpm xyex <cmd>` only for commands the catalog marks experimental. Prefer `xy` in scripts, CI, and examples.
 - Experimental commands still run under `xy` with a warning; that path may become a hard error in a future major.
 - 9.0.x and 9.1.x have no `xyex` binary; run the same commands as `pnpm xy <cmd>` there.
@@ -86,7 +86,7 @@ The table says what each command includes. It is not a list of commands to run o
 
 ### CI gates
 
-The Aries Tools library repos run this sequence with `NODE_OPTIONS=--max-old-space-size=8192`:
+A CI sequence that works for large monorepos, run with a raised heap such as `NODE_OPTIONS=--max-old-space-size=8192`:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -96,7 +96,7 @@ pnpm xy test
 ```
 
 - Take the Node version from the repository (for example `node-version-file: package.json`) rather than hard-coding it.
-- `--jobs` defaults to the runner's core count, and every lint worker inherits `NODE_OPTIONS`, so a large heap multiplied by many workers can exhaust runner memory; that is why these repos pass `--jobs 1`. `xy test` ignores `--jobs`.
+- `--jobs` defaults to the runner's core count, and every lint worker inherits `NODE_OPTIONS`, so a large heap multiplied by many workers can exhaust runner memory; pass `--jobs 1` when it does. `xy test` ignores `--jobs`.
 - A fresh checkout has no `.xy/cache/incremental` snapshot, so `xy build` runs in full. Do not restore a stale `.xy/cache`.
 - Never pass `--fix` in CI.
 
@@ -250,7 +250,7 @@ Use the focused command when diagnosing one policy family:
 | `xy agent lint` | AGENTS.md, tool adapters, and the `docs/` / `papers/` convention (since 10.1.1); see [Documentation conventions](#documentation-conventions) | Yes, first; since 10.1.2 only with a root `AGENTS.md` or a declared `commands.agentLint` |
 | `xy git lint` | Git config (`core.autocrlf` false, `core.eol` lf, `core.ignorecase` false) and a `.gitignore` entry that ignores `.xy/cache` in every package (`git.ignore-toolchain-cache`, since 9.1.1) | Yes |
 | `xy packman lint` | pnpm `minimumReleaseAge`, `minimumReleaseAgeExclude`, and `verifyDepsBeforeRun`, and Yarn `enableScripts: false`; all errors, fixable once `pnpm-workspace.yaml` exists. It does not check pnpm `allowBuilds`: add an entry by hand for a dependency that needs install scripts | Yes |
-| `xy repo lint` | Workspace layout (`packages/` folder, glob coverage), versions and internal ranges, engines, root `devEngines` (supported Node major and pnpm 12, `onFail` `"download"` or `"error"` since 11.2.3), no legacy `packageManager` or `volta`, Node runtime pin parity across Dockerfiles/workflows/`fly.toml`/version files (`repo.runtime-pin`, since 11.2.1), pnpm release age and overrides, spec layout, a consumer `README.md` per package and its `files` entry (since 10.0.5), and Dependabot enablement. Since 11.2.1 also runs on single-package repos (`repo.dev-engines` and `repo.runtime-pin` only) | Yes |
+| `xy repo lint` | Workspace layout (`packages/` folder, glob coverage), versions and internal ranges, engines, root `devEngines` (supported Node major and pnpm 12, `onFail` `"download"` or `"error"` since 11.2.3), no legacy `packageManager` or `volta`, Node runtime pin parity across Dockerfiles/workflows/`fly.toml`/version files (`repo.runtime-pin`, since 11.2.1), pnpm release age and overrides, spec layout, a consumer `README.md` per package and its `files` entry (since 10.0.5), and Dependabot enablement. Single-package repos run `repo.dev-engines` and `repo.runtime-pin` since 11.2.1. Both layouts check [repository privacy](privacy.md) with `repo.privacy` since 11.3.0 | Yes |
 | `xy lint lint` | Local ESLint config package, `.gitignore` parity, redundant rules, and overrides | Yes |
 | `xy skills lint` | Required catalog skills, versions, duplicate global installs, catalog skills that are neither required nor optional for the tier nor `allowed` in config, and leftover `xy claude` output (since 10.1.2); see [`xy skills`](#xy-skills) | Yes |
 | `xy node lint` | Package `engines.node` portability against supported Node releases (schedule-based floor since 11.2.1) | No; run `xy node lint [--fix]` on its own |
@@ -306,10 +306,11 @@ Since 9.2.1, `xyex plan init` writes a non-governing `.xy/plan.json` bootstrap, 
 
 ### `xy skills`
 
-`xy skills` wraps the bundled Skills.sh CLI. Only `defaults`, `lint`, and `pick` are XY-specific; `add`, `update`, `list`, `remove`, `find`, and the other subcommands pass through to Skills.sh, so `xy skills --help` prints Skills.sh help. Use `xy skills lint --help`, `xy skills defaults --help`, and (since 10.1.2) `xy skills pick --help` for the XY options.
+`xy skills` wraps the bundled Skills.sh CLI. The XY-specific subcommands are `defaults`, `lint`, `pick` and (since 11.3.0) `private`. Since 11.3.0, `xy skill` is an alias for `xy skills`. Commands such as `add`, `update`, `list`, `remove` and `find` pass through to Skills.sh, so `xy skills --help` prints Skills.sh help. Use `xy skills lint --help`, `xy skills defaults --help`, and (since 10.1.2) `xy skills pick --help` for the XY options.
 
 | Command | Behavior |
 |---|---|
+| `xy skills private [list]` | List registered private catalogs (since 11.3.0). Read [repository privacy](privacy.md) before using them. |
 | `xy skills defaults [-g] [-a <agent>] [--copy]` | Install every ariestools-skills skill plus the xyo-skills XYO/XL1 stack |
 | `xy skills lint [--fix] [--offline] [--strict] [--rules]` | Check required skills, versions, duplicates, and leftover `xy claude` output; runs in `xy check` |
 | `xy skills add <source> --skill <name> -y` | Install one skill (passthrough) |
@@ -413,7 +414,7 @@ This heading is retained for older links. On 10.3.0 and earlier, experimental `x
 
 #### Multi-folder editor workspaces
 
-Work commands accept `--workspace`, `--workspace-file <path>` (implies workspace scope), and `--repo <name>` to select repositories in an actual `*.code-workspace`. Use `--from` with `move` when an id is ambiguous. For example, `pnpm xy work list --workspace --repo toolchain`. Do not invent a cross-repository move without that layout and authorization.
+Work commands accept `--workspace`, `--workspace-file <path>` (implies workspace scope), and `--repo <name>` to select repositories in an actual `*.code-workspace`. Use `--from` with `move` when an id is ambiguous. For example, `pnpm xy work list --workspace --repo api`. Do not invent a cross-repository move without that layout and authorization.
 
 ## Clean
 

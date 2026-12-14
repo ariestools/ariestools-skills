@@ -21,7 +21,7 @@ This is not the reverse of the [ariestools-sdk import style](../ariestools-sdk/c
 
 ## Why: bundled roots
 
-- Each focused package is a toolchain monolith with the default bundle linkage (`mode: 'monolith'`, no `moduleLinkage`). Its root `index.mjs` inlines every module and does not import the package's own subpath files. Each subpath file is a separate bundle.
+- Each focused package is a toolchain monolith with the default bundle linkage, as its `dist/` shows. Its root `index.mjs` inlines every module and does not import the package's own subpath files. Each subpath file is a separate bundle.
 - In the published 12.0.1 build, 50 of the 51 function and object exports of the foundation root are different objects from their subpath counterparts.
 - sdk-react's packages import each other only by subpath (`@ariestools/sdk-react-foundation/flexbox`, `/user-events`, `/shared`, `@ariestools/sdk-react-ui/button`, …), never by root. A provider taken from a root barrel therefore never reaches sdk-react's own components.
 - The umbrella's root and every umbrella subpath are pure `export *` forwards to focused subpaths. `UserEventsContext` from `@ariestools/sdk-react`, `@ariestools/sdk-react/pixel` and `@ariestools/sdk-react-foundation/user-events` is one object, and `FlexRow` from `@ariestools/sdk-react/flexbox` is foundation's `/flexbox` `FlexRow`.

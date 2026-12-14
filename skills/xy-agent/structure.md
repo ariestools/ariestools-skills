@@ -93,7 +93,7 @@ The stable `xy agent lint`, which `xy check` runs where `AGENTS.md` exists or `c
 
 **Never run `pnpm xyex plan lint --fix` on a repository that uses `<PRODUCT>_*_PAPER.md` names without the owner's agreement.** The fix flattens every other file under `papers/` into `notes/` — product-prefixed papers, the Light paper and its PDF, anything in `papers/archive/` — writes "Draft." stub papers, and scaffolds files without front matter. After an agreed fix, give the new papers and `docs/ROADMAP.md` real front matter, then run `pnpm xy agent index` and `pnpm xy agent lint`.
 
-**Plan manifest.** `pnpm xyex plan init` writes a `.xy/plan.json` with `status: bootstrap`. It is not part of the tree above, and a bootstrap manifest is never authority — only a list of candidates for review. A repository that adopts a reviewed manifest alongside `xy agent lint` sets each document's `metadata.source` to `front-matter`, so lifecycle metadata keeps one owner (the front matter in [Document lifecycle](lifecycle.md)), and keeps its AGENTS.md authority table consistent with the manifest. The toolchain's [plan manifest guide](https://github.com/ariestools/toolchain/blob/main/docs/plan-manifest.md) has the schema and its rules.
+**Plan manifest.** `pnpm xyex plan init` writes a `.xy/plan.json` with `status: bootstrap`. It is not part of the tree above, and a bootstrap manifest is never authority — only a list of candidates for review. A repository that adopts a reviewed manifest alongside `xy agent lint` sets each document's `metadata.source` to `front-matter`, so lifecycle metadata keeps one owner (the front matter in [Document lifecycle](lifecycle.md)), and keeps its AGENTS.md authority table consistent with the manifest. The JSON Schema ships in the toolchain package as `schemas/plan-manifest.v1.schema.json`, and the xy-toolchain skill's [plan support](../xy-toolchain/plan.md) summarizes its rules.
 
 ## Why lifecycle folders, not topic folders
 
@@ -123,7 +123,7 @@ State the generator command next to the rule. "Never hand-edit" without "run thi
 
 ## Where docs/ is not called docs/
 
-Repositories in this workspace use `docs/`, `documents/`, and `tech-doc/`, and some use `docs/` for a gitignored TypeDoc dump while hand-written prose lives in `documents/`. When adopting this pattern, detect the existing directory rather than creating a second one. Two documentation roots in one repository is the failure mode to avoid.
+Some repositories use another root, such as `documents/` or `tech-doc/`, and some use `docs/` for a gitignored TypeDoc dump while hand-written prose lives in `documents/`. When adopting this pattern, detect the existing directory rather than creating a second one. Two documentation roots in one repository is the failure mode to avoid.
 
 The toolchain does not follow a renamed root. `xy agent lint` reads only `docs/`, `papers/` and `specs/`, never `documents/` or `tech-doc/`, so prose kept there goes unchecked. It skips `node_modules`, `dist`, `build`, `.git`, `.claude` and nested Git checkouts, and since 10.2.0 every file Git ignores, so a gitignored dump under `docs/` is neither linted nor indexed. A dump Git does not ignore, and on 10.1.5 and earlier any dump, draws `docs.front-matter`, `docs.orphan` and `docs.index-current` warnings that depend on whether the dump exists on that machine.
 

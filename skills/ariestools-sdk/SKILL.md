@@ -11,7 +11,7 @@ metadata:
 
 **Authority.** This skill is maintained only in [`ariestools/ariestools-skills`](https://github.com/ariestools/ariestools-skills); edit there, not in installed copies.
 
-Use the active packages from [`ariestools/sdk-js`](https://github.com/ariestools/sdk-js) under the `@ariestools/*` scope. Do not install retired `@xylabs/*` utility names for new work, nor the frozen `@ariestools/{indexed-db,mongo,vitest-matchers,vitest-extended}` 8.0.3 packages that npm deprecation notices point to. Prefer existing repository dependencies and versions; pin according to the consuming repo.
+Use the active `@ariestools/*` packages published from the sdk-js monorepo: [`@ariestools/sdk`](https://www.npmjs.com/package/@ariestools/sdk) and its specialist packages. Do not install retired `@xylabs/*` utility names for new work, nor the frozen `@ariestools/{indexed-db,mongo,vitest-matchers,vitest-extended}` 8.0.3 packages that npm deprecation notices point to. Prefer existing repository dependencies and versions; pin according to the consuming repo.
 
 **Scope.** Only packages published from sdk-js. React work on `@ariestools/sdk-react*` belongs to [ariestools-sdk-react](../ariestools-sdk-react/SKILL.md). Actors, providers and their CLI and browser hosts (`@ariestools/actor*`, `@ariestools/provider*`, `@ariestools/cli-kit*`, `@ariestools/browser-kit*`) belong to [ariestools-actor](../ariestools-actor/SKILL.md). Neither covers `@ariestools/cli`, the `aries` operator CLI. Toolchain and config packages belong to [xy-toolchain](../xy-toolchain/SKILL.md).
 

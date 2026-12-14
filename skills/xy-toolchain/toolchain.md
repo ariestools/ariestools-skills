@@ -69,13 +69,13 @@ pnpm add -D -w @ariestools/toolchain @ariestools/tsconfig typescript@^6 eslint@^
 
 Always give `typescript` a range: an unversioned install now resolves TypeScript 7, which the toolchain cannot load ([typescript.md](typescript.md)).
 
-Add the appropriate ESLint and TypeScript variants from [eslint.md](eslint.md) and [typescript.md](typescript.md). For Vitest presets use `@ariestools/vitest-config` ([testing.md](testing.md)); for environment-neutral ambient globals use `@ariestools/lib-neutral` ([typescript.md](typescript.md)). Pin versions according to the repository's dependency policy; do not copy the toolchain repository's current patch versions blindly.
+Add the appropriate ESLint and TypeScript variants from [eslint.md](eslint.md) and [typescript.md](typescript.md). For Vitest presets use `@ariestools/vitest-config` ([testing.md](testing.md)); for environment-neutral ambient globals use `@ariestools/lib-neutral` ([typescript.md](typescript.md)). Pin versions according to the repository's dependency policy; do not copy patch versions from examples blindly.
 
 ## Root CLI versus package hooks
 
 Use `xy` at repository/workspace scope. Run it from the repository root, and target one workspace with a package argument (`pnpm xy build <package>`). Never `cd` into a package to build it. Workspace packages define no `build` script (the `xy repo init` package template has only `package-compile`), so `pnpm --filter <package> build` fails. Use `pnpm --filter <package> run <script>` only for scripts that package actually defines. The CLI discovers workspaces, orders compilation, applies concurrency, supports incremental execution, and aggregates diagnostics.
 
-`@ariestools/toolchain` installs two CLIs (since 9.2.0): `xy`, which is semver-stable, and `xyex`, an experimental superset whose commands and flags may change on a minor release. Prefer `xy` in scripts, CI, and examples. Run `pnpm xyex <command>` only for commands that `pnpm xy --stability` marks experimental; under `xy` they still run, with a warning. See [channels](commands.md#stable-and-experimental-channels) and the toolchain's [stability policy](https://github.com/ariestools/toolchain/blob/main/docs/STABILITY.md).
+`@ariestools/toolchain` installs two CLIs (since 9.2.0): `xy`, which is semver-stable, and `xyex`, an experimental superset whose commands and flags may change on a minor release. Prefer `xy` in scripts, CI, and examples. Run `pnpm xyex <command>` only for commands that `pnpm xy --stability` marks experimental; under `xy` they still run, with a warning. See [channels](commands.md#stable-and-experimental-channels); `pnpm xy --stability` is the source of truth for every tier.
 
 | Command | Actual purpose |
 |---|---|
@@ -168,7 +168,7 @@ Whether scaffolded or set up by hand, a new TypeScript repository needs, in ever
 9. Run `pnpm xy skills lint --fix` to install the skills the repository requires.
 10. Add `**/.xy/cache/` to the root `.gitignore`; a bare `.xy/cache` entry covers only the root package.
 
-Single-package repositories: the root is the package, and a published one declares `"engines": { "node": ">=22" }` (or the oldest currently supported Node major). Since 11.2.1, `xy repo lint` also runs on single-package repositories, checking `repo.dev-engines` and `repo.runtime-pin` only. Do not apply the monorepo-only rules below, such as root `private: true`.
+Single-package repositories: the root is the package, and a published one declares `"engines": { "node": ">=22" }` (or the oldest currently supported Node major). Since 11.2.1, `xy repo lint` also runs on single-package repositories, checking `repo.dev-engines` and `repo.runtime-pin`. Since 11.3.0 it also checks [repository privacy](privacy.md) when declared. Do not apply the monorepo-only rules below, such as root `private: true`.
 
 Monorepos: repo lint, part of `xy check`, also enforces:
 
@@ -185,7 +185,7 @@ Finish a new repository with `pnpm xy check --fix`, then `pnpm xy build`, `pnpm 
 
 ### Migrating from `@xylabs/*`
 
-The retired toolchain packages are `@xylabs/toolchain`, `@xylabs/ts-scripts-common`, `@xylabs/ts-scripts-pnpm`, `@xylabs/ts-scripts-yarn3`, `@xylabs/ts-scripts-react-pnpm`, `@xylabs/ts-scripts-react-yarn3`, and the `@xylabs` ESLint-config and tsconfig packages. The compatibility stubs are no longer built in the active monorepo. Running `xy` never migrates these packages for you (no command calls the toolchain's `deprecationMigrate` helper; only the experimental `packman convert` in step 4 swaps the toolchain and ts-scripts packages; the ESLint-config and tsconfig packages are always manual). Migrate by hand, following the toolchain's [migration guide](https://github.com/ariestools/toolchain/blob/main/docs/migrate-xylabs.md):
+The retired toolchain packages are `@xylabs/toolchain`, `@xylabs/ts-scripts-common`, `@xylabs/ts-scripts-pnpm`, `@xylabs/ts-scripts-yarn3`, `@xylabs/ts-scripts-react-pnpm`, `@xylabs/ts-scripts-react-yarn3`, and the `@xylabs` ESLint-config and tsconfig packages. The compatibility stubs are deprecated on npm and receive no further releases. Running `xy` never migrates these packages for you (no command calls the toolchain's `deprecationMigrate` helper; only the experimental `packman convert` in step 4 swaps the toolchain and ts-scripts packages; the ESLint-config and tsconfig packages are always manual). Migrate by hand:
 
 1. Replace the legacy packages in `devDependencies` with `@ariestools/toolchain`.
 2. Point the ESLint config and tsconfig `extends` at the `@ariestools/*` packages.
@@ -244,7 +244,7 @@ If a package command unexpectedly recurses, inspect same-named package scripts a
 
 ## Version notes
 
-This skill is verified against `@ariestools/toolchain` 11.2.3; anything without a version marker exists from 9.0.0. Find the installed version with `pnpm list @ariestools/toolchain --depth 0`; `pnpm xy --version` reports it only from 10.0.6. A top-level command the installed version lacks prints `Command not found`. From 10.1.2 it exits 1; through 10.1.1, where newer commands are the ones missing, it exits 0, even under `--strict`. A missing subcommand may be silently ignored (for example, `xy node <typo>` prints only its banner and exits 0) or read as a package target, so check the output and the table below, not only the exit code.
+This skill is verified against `@ariestools/toolchain` 11.3.0; anything without a version marker exists from 9.0.0. Find the installed version with `pnpm list @ariestools/toolchain --depth 0`; `pnpm xy --version` reports it only from 10.0.6. A top-level command the installed version lacks prints `Command not found`. From 10.1.2 it exits 1; through 10.1.1, where newer commands are the ones missing, it exits 0, even under `--strict`. A missing subcommand may be silently ignored (for example, `xy node <typo>` prints only its banner and exits 0) or read as a package target, so check the output and the table below, not only the exit code.
 
 | Since | Change |
 |---|---|
@@ -280,3 +280,4 @@ This skill is verified against `@ariestools/toolchain` 11.2.3; anything without 
 | 11.2.0 | Adds pipeline lint rules `pipeline.gate-workflow` (gate workflows exist and run on pushes to `main`) and `pipeline.npmjs.stored-token` (error for npm-token-like secrets in the publish Environment; warn in repository/organization secrets) |
 | 11.2.1 | Adds `repo.runtime-pin` checking Dockerfiles, workflow `setup-node` pins, `fly.toml`, and version files against `devEngines.runtime`; runs `repo.dev-engines` and `repo.runtime-pin` in single-package repos too. `repo.dev-engines` and `node.engines-node-range` now evaluate Node ranges against a built-in Node release support schedule (accepting any supported single-major range; Active LTS default on `--fix` and `xy repo init`) |
 | 11.2.3 | Accepts both `onFail: "download"` and `onFail: "error"` on `devEngines` (defaulting canonical/scaffolded `devEngines` to `"download"`, keeping an already-valid `onFail` on `--fix`), and reads `devEngines.runtime` directly from `package.json` for runtime-pin / `node-version-file` checks |
+| 11.3.0 | Adds `xy skills private`, the `xy skill` alias, `skills.privateSources` and the root `privacy` policy. The read-only `repo.privacy` rule runs in both single-package repositories and monorepos. See [repository privacy](privacy.md). |

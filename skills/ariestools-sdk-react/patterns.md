@@ -5,7 +5,7 @@ How sdk-react code is written, and how to consume its context, async, error and 
 ## Module anatomy
 
 - Each focused package is a monolith ([xy-toolchain monolith mode](../xy-toolchain/compilation.md#monolith-mode)). A module lives in `src/modules/<name>/` with an `index.ts` barrel. Larger modules split into `components/`, `hooks/` and `contexts/` (app `error/` has `components/ErrorBoundary/` and `contexts/ErrorReporter/`); small ones keep the files flat (foundation `user-events/`).
-- Use one concern per file. Stories (`X.stories.tsx`) sit next to `X.tsx`, and specs go in a `spec/` folder beside the code they test.
+- Use one concern per file. Put stories (`X.stories.tsx`) next to `X.tsx`, and specs in a `spec/` folder beside the code they test.
 - Components are mostly `React.FC<Props>` consts. Generic components and the boundary wrapper use `function` declarations (`ErrorRender<T>`, `ThrownErrorBoundary<T>`).
 - Layout and button components set `displayName` for devtools, e.g. `FlexRow.displayName = 'FlexRowXYLabs'`.
 - Write React 19 code: `use(Context)`, `<Context value={…}>` as the provider, and `ref` as an ordinary prop. Do not use `useContext`, `.Provider` or `forwardRef`.
@@ -41,7 +41,7 @@ The React ESLint layer starts at tier 2 ([rule tiers](../xy-toolchain/eslint.md#
 - `react-x/no-use-context`, `no-context-provider`, `no-forward-ref` and `no-unstable-context-value`: warn;
 - `react-x/no-class-component`: error, except for classes with `componentDidCatch` or `getDerivedStateFromError` (error boundaries).
 
-sdk-react lints at tier 2. Only json-viewer still uses `useContext` and `.Provider`, and the repo's ESLint config ignores it.
+In the published packages, only json-viewer still uses `useContext` and `.Provider`.
 
 ## MUI prop types
 
@@ -130,7 +130,7 @@ const reporter: ErrorReporter = myRollbar // or any adapter: { error: e => mySer
 </ErrorReporterProvider>
 ```
 
-- Assigning `globalThis.rollbar = reporter` also captures `usePromise`, `useAsyncEffect` and `ErrorRender` errors. sdk-react declares that global only in its own source, and the declaration is not shipped, so add `declare global { var rollbar: ErrorReporter | undefined }` to your app before you assign it.
+- Assigning `globalThis.rollbar = reporter` also captures `usePromise`, `useAsyncEffect` and `ErrorRender` errors. The published types do not declare that global, so add `declare global { var rollbar: ErrorReporter | undefined }` to your app before you assign it.
 - With a global reporter and the default `ErrorRender` fallback, each caught error is reported twice, once by the boundary and once by `ErrorRender`. Pass `errorComponent` if that matters.
 
 ## User events
@@ -172,28 +172,5 @@ export const Default: StoryFn<typeof Panel> = Template.bind({})
 - `Meta` and `StoryFn` come from `@storybook/react-vite`. The title is a slash path such as `'button/ButtonEx'`.
 - Wrap the providers a story needs inside the template, e.g. `UserEventsProvider` with a stub handler whose methods return `Promise.resolve()`.
 - Stories are not compiled into `dist` and are not published.
-- The sdk-react root `.storybook/main.ts` globs `../**/src/**/*.stories.@(ts|tsx|js|jsx)` with `@storybook/react-vite` 10.6, and `preview.tsx` switches between the shipped themes. In a consuming repo, `xy lint init` adds `configReactStorybook` ([eslint](../xy-toolchain/eslint.md#use-the-active-flat-config)).
-- **Specs.** The root `vitest.config.ts` is `defineXyVitestConfig({ include: ['packages/*/src/**/spec/**/*.spec.{ts,tsx}'] })` and runs a Node project only. There is no DOM test environment: specs stub browser globals with `vi.stubGlobal` and test logic (app `ThrownErrorBoundary.spec.ts` calls the static `getDerivedStateFromError` unbound, as React does), and Storybook covers rendering. For realm routing see [spec-directory environment routing](../xy-toolchain/testing.md#spec-directory-environment-routing).
-
-## Working inside sdk-react (maintainers)
-
-The private `ariestools/sdk-react` repository pins pnpm 12.9.1 and `@ariestools/toolchain` ~10.0.8. Its AGENTS.md, CLAUDE.md and root README still describe yarn and `@xylabs/react-*`, so trust the package.json files and `packages/sdk/README.md`. Run everything from the repo root:
-
-```sh
-pnpm xy build          # compile, publint, deplint, lint
-pnpm xy test           # every package's specs
-pnpm storybook         # port 6006; pnpm start is the same with a larger heap
-pnpm build-storybook
-pnpm typedoc
-```
-
-To add a module:
-
-1. Add `{ name, barrel: true, export: true }` to the owning package's `compile.monolith.modules`.
-2. Add a `{ name, barrel: true, export: true, reexport: '@ariestools/sdk-react-<pkg>/<name>' }` entry to `packages/sdk/xy.config.ts` so the umbrella exposes it. Do not extend sdk-react-core.
-3. Compile, which re-syncs `imports`, barrels and shims, or run `pnpm --filter <pkg> sync-sdk-layout` (`sync-sdk-layout:check` checks for drift). Layout sync does not write `exports`; `pnpm xy publint --fix` adds the new subpath.
-
-Import rules inside the repo:
-
-- Import sibling modules in the same package through `#<module>` aliases, and other sdk-react packages only by subpath, never by root. Declare a package you import in `dependencies` as `workspace:~`, as app does for foundation and ui.
-- Never import a context-bearing module from a sibling at runtime. Under the default bundle linkage, the sibling's subpath would get its own copy of the context; `import type` is fine. The only duplicated context in 12.0.1 is the internal `PromiseSettingsContext`: `/async-effect`, `/flexbox` and `/shared` each bundle a copy through `useAsyncEffect`. It is harmless because no provider for it is exported.
+- In a monorepo, a root `.storybook/main.ts` that globs `../**/src/**/*.stories.@(ts|tsx|js|jsx)` with `@storybook/react-vite` finds every package's stories, and a `preview.tsx` can switch between the shipped themes. `xy lint init` adds `configReactStorybook` ([eslint](../xy-toolchain/eslint.md#use-the-active-flat-config)).
+- **Specs.** Put specs in `spec/` folders and run them in a Node project. Without a DOM test environment, stub browser globals with `vi.stubGlobal` and test logic (call an error boundary's static `getDerivedStateFromError` unbound, as React does), and let Storybook cover rendering. For realm routing see [spec-directory environment routing](../xy-toolchain/testing.md#spec-directory-environment-routing).

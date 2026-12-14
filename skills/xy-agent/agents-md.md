@@ -19,8 +19,8 @@ Two paragraphs, no preamble. The first states what the repository *is* and inven
 A **numbered read order**, not a list of links. Each entry links the document, says what it is, and says how much to trust it. Include the staleness caveat inline where a document is dated:
 
 ```markdown
-2. [docs/HANDOFF_2026_08_30.md](docs/HANDOFF_2026_08_30.md) — where the
-   active effort stood on 2026-08-30. Dated: check it against `git log`
+2. [docs/HANDOFF_2026_01_15.md](docs/HANDOFF_2026_01_15.md) — where the
+   active effort stood on 2026-01-15. Dated: check it against `git log`
    before trusting a specific claim.
 ```
 
@@ -33,10 +33,10 @@ A three-column table. The third column is the one that matters:
 ```markdown
 | When the task touches | Authority | Status of that authority |
 | --- | --- | --- |
-| Protocol, state machine, arithmetic | [papers/X_YELLOW_PAPER.md](papers/X_YELLOW_PAPER.md) | Baseline; the pending amendment is a draft, not adopted |
+| Protocol and wire format | [papers/X_YELLOW_PAPER.md](papers/X_YELLOW_PAPER.md) | Baseline; the pending amendment is a draft, not adopted |
 | Commands, workspace layout | [README.md](README.md) | Reference, not policy |
 | Decisions, runbooks, plans, evidence | [docs/](docs/README.md) | Per document: trust its front-matter `state` |
-| Human research execution | [research/README.md](research/README.md) | Prepared only; never executed |
+| Load-test plans | [bench/README.md](bench/README.md) | Prepared only; never run |
 ```
 
 Most repositories answer *where do I look*. The status column answers *and how much is that answer worth*. It is one column and it prevents an agent from treating a plan as a contract, a draft as adopted, or a retired runbook as live.
@@ -52,8 +52,8 @@ A table of paths with a **handling verdict**, not a description:
 ```markdown
 | Path | What it holds | Handling |
 | --- | --- | --- |
-| [references/initial-concept/](references/initial-concept/) | The original artifacts | Immutable historical input — never edit |
-| [generated/](generated/), root [vercel.json](vercel.json) | Emitted deployment config | Never hand-edit; change the source model and regenerate |
+| [references/original-brief/](references/original-brief/) | The original brief and mockups | Immutable historical input — never edit |
+| [generated/](generated/) | Emitted client and config files | Never hand-edit; change the source model and regenerate |
 | [packages/](packages/) | Workspace packages | Root stays orchestration-only |
 ```
 
@@ -61,11 +61,11 @@ A table of paths with a **handling verdict**, not a description:
 
 ### `## Commands you will actually need`
 
-A table of command to use, titled by what an agent needs rather than what exists. Each entry states scope **and exclusions** — "the complete local gate… *excludes* local-chain E2E" is worth more than a command list, because it tells an agent when a green result is not enough.
+A table of command to use, titled by what an agent needs rather than what exists. Each entry states scope **and exclusions** — "the complete local gate… *excludes* the browser E2E suite" is worth more than a command list, because it tells an agent when a green result is not enough.
 
 The completion gate is one row. In a repository that uses `@ariestools/toolchain` and needs no exception, that row is `pnpm xy build <package>` and `pnpm xy test <package-or-path>` from the repository root, and it excludes `xy check`, `--strict`, and a second run of `xy lint`, `xy deplint`, or `xy publint`. State a real exception in that same row: a root `build` script that `xy build` defers to, a lint run that is not a gate, or a required package scope. When the change touches repository policy, `AGENTS.md`, `docs/`, skills, or package-manager configuration, give `pnpm xy check` its own row and say that an ordinary source change omits it.
 
-Follow it with the traps that bite repeatedly, stated compactly with a pointer to the full explanation. A named count helps: *"Three traps bite repeatedly, and README's 'Before you run one' section covers them in full."*
+Follow it with the traps that bite repeatedly, stated compactly with a pointer to the full explanation. A named count helps: *"Three traps bite repeatedly, and README's 'Common pitfalls' section covers them in full."*
 
 ### `## Failures: what NOT to do`
 
@@ -153,6 +153,6 @@ If a nested file would mostly repeat the root, the instruction belongs in the ro
 
 ## Title convention
 
-The H1 names the repository or product — `# Crypto Cards agent guidance`, `# lifehash` — never `# AGENTS.md` or `# CLAUDE.md`. `xy agent lint` warns on an `# AGENTS.md` H1 (`agents.h1-not-filename`).
+The H1 names the repository or product — `# Acme Ledger agent guidance`, `# widget-cli` — never `# AGENTS.md` or `# CLAUDE.md`. `xy agent lint` warns on an `# AGENTS.md` H1 (`agents.h1-not-filename`).
 
 This is not cosmetic. A file titled after its own filename cannot be imported or symlinked without the title being wrong, which is precisely what pushes a maintainer into keeping two copies with two titles. Name the file after the thing it describes and the adapter problem disappears.

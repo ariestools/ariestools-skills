@@ -1,6 +1,6 @@
 # CLI hosts (cli-kit)
 
-[`ariestools/cli-kit`](https://github.com/ariestools/cli-kit) is the process boundary for command-line apps and long-running Node services built on actors. Resolution, construction and supervision policies come from the [engine](engine.md); cli-kit picks the sequential default, joins the process interrupt, maps failures to exit codes and drives yargs. Each package ships its README in `node_modules`, but those READMEs use `ActorSystem*` names.
+`@ariestools/cli-kit` is the process boundary for command-line apps and long-running Node services built on actors. Resolution, construction and supervision policies come from the [engine](engine.md); cli-kit picks the sequential default, joins the process interrupt, maps failures to exit codes and drives yargs. Each package ships its README in `node_modules`, but those READMEs use `ActorSystem*` names.
 
 ## Packages
 
