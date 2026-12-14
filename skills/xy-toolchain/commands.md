@@ -306,7 +306,7 @@ Since 9.2.1, `xyex plan init` writes a non-governing `.xy/plan.json` bootstrap, 
 
 ### `xy skills`
 
-`xy skills` wraps the bundled Skills.sh CLI. Only `defaults`, `lint`, and `pick` are XY-specific; `add`, `update`, `list`, `remove`, `find`, and the other subcommands pass through to Skills.sh, so `xy skills --help` prints Skills.sh help. Use `xy skills lint --help`, `xy skills defaults --help`, and (since 10.1.2) `xy skills pick --help` for the XY options.
+`xy skills` wraps the bundled Skills.sh CLI. At the verified version, only `defaults`, `lint`, and `pick` are XY-specific. For the newer private catalog proposal and how to check support, read [repository privacy](privacy.md). Commands such as `add`, `update`, `list`, `remove` and `find` pass through to Skills.sh, so `xy skills --help` prints Skills.sh help. Use `xy skills lint --help`, `xy skills defaults --help`, and (since 10.1.2) `xy skills pick --help` for the XY options.
 
 | Command | Behavior |
 |---|---|
