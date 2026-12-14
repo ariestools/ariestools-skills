@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.17](https://github.com/ariestools/ariestools-skills/compare/v0.1.16...v0.1.17) (2026-12-14)
+
+
+### Features
+
+* honor repository privacy policies and support private skills ([70ebbad](https://github.com/ariestools/ariestools-skills/commit/70ebbadd7d8d1eeb8cb82ea18e4ee6c33db10fe1))
+* honor repository privacy policies in xy-toolchain ([#70](https://github.com/ariestools/ariestools-skills/issues/70)) ([a9c697e](https://github.com/ariestools/ariestools-skills/commit/a9c697ea54320708f44b261938c80fbe989f3f18))
+
+
+### Bug Fixes
+
+* **skills:** remove private material and require public-only content ([#69](https://github.com/ariestools/ariestools-skills/issues/69)) ([63190db](https://github.com/ariestools/ariestools-skills/commit/63190dbdaaba2302a2926d41e1d4a70ca68bf3f4))
+
 ## [0.1.16](https://github.com/ariestools/ariestools-skills/compare/v0.1.15...v0.1.16) (2026-12-13)
 
 
