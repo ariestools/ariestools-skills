@@ -114,7 +114,7 @@ It requires `params.account` and exposes it as the protected `account`. `name` f
 | `SupervisedActor` | actor-model | `OrchestratedActor` plus `runReadyHandler`, `whenReady`, `readyState` |
 | `ManagedActor` | cli-kit | `name`, `readyState`, `whenReady`; `start` / `stop` may be sync and return `boolean \| void`; optional `shutdown` |
 
-Plain objects qualify; the engine's own specs register object literals. `Actor` satisfies all four.
+Plain objects qualify, so an object literal works. `Actor` satisfies all four.
 
 ## Example
 

@@ -2,9 +2,9 @@
 
 ## What sdk-react publishes
 
-The private `ariestools/sdk-react` repository publishes 11 packages that share one version (12.0.1). All of them are ESM only, `sideEffects: false` and `LGPL-3.0-only`; the default `xy license` allowlist accepts that license.
+The sdk-react monorepo publishes 11 packages that share one version (12.0.1). All of them are ESM only, `sideEffects: false` and `LGPL-3.0-only`; the default `xy license` allowlist accepts that license.
 
-Several npm manifests still name `xylabs/sdk-react` as their repository, and the repo's own AGENTS.md, CLAUDE.md and root README still describe yarn and `@xylabs/*` names. Trust the published `exports`, peers and type declarations in `node_modules/@ariestools/sdk-react*/`.
+Several npm manifests still name `xylabs/sdk-react` as their repository. Trust the published `exports`, peers and type declarations in `node_modules/@ariestools/sdk-react*/`.
 
 | Package | Role |
 |---|---|
@@ -111,7 +111,7 @@ number-status and analytics declare no `react-router` peer of their own, but `/n
 - **React 19.** Every package peers `react ^19.3`, and the source relies on React 19 APIs: `use(Context)`, `<Context value>` as a provider, and `ref` as a plain prop (there is no `forwardRef`). React 18 is not supported.
 - **MUI 9.** `@mui/material ^9.4`, with `@emotion/react` and `@emotion/styled`.
 - **Router.** Use `react-router ^8.4`, not `react-router-dom`; there is no `react-router-dom` 8, and its npm `latest` is a 7.x release. react-router 8.4.0 peers `react` and `react-dom` `>=19.2.7` and declares `engines.node >=22.22.0`. Moving off `react-router-dom` is covered in [migration.md](migration.md).
-- **Node 26.** Every sdk-react package still declares a stale `engines.node >=18.17.1`. The sdk-js 9.x packages it needs (`@ariestools/sdk`, `@ariestools/pixel` and `@ariestools/eth-address` 9.0.1) declare `>=26`, and the repo pins Node 26 through Volta. Use Node 26 for builds, tests, Storybook and SSR; see the ariestools-sdk [runtime baseline](../ariestools-sdk/overview.md#runtime-baseline). Engines are advisory unless the consumer enables engine-strict.
+- **Node 26.** Every sdk-react package still declares a stale `engines.node >=18.17.1`. The sdk-js 9.x packages it needs (`@ariestools/sdk`, `@ariestools/pixel` and `@ariestools/eth-address` 9.0.1) declare `>=26`. Use Node 26 for builds, tests, Storybook and SSR; see the ariestools-sdk [runtime baseline](../ariestools-sdk/overview.md#runtime-baseline). Engines are advisory unless the consumer enables engine-strict.
 - **TypeScript.** The repo builds with `typescript ~6.0.3` and `@types/react ~19.3`. Consumers extend `@ariestools/tsconfig-react`; see xy-toolchain's [Select the environment config](../xy-toolchain/typescript.md#select-the-environment-config).
 - **SSR.** Focused-package subpaths export only `browser` and `default` conditions, both pointing at `dist/browser`; only the package roots add a `node` condition. Node SSR therefore runs the browser bundles. The ui `/theme` barrel deliberately leaves out its showcase components, which pull in a large image asset, so that it stays SSR-safe.
 

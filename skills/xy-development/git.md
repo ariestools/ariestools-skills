@@ -24,18 +24,18 @@ type(scope): description
 - `revert` — reverts a previous commit
 
 ### Rules
-- **Scope** is optional but encouraged (e.g., `feat(updo): ignore selected dependencies`)
+- **Scope** is optional but encouraged (e.g., `feat(parser): accept trailing commas`)
 - **Description** is lowercase, imperative mood, no trailing period
 - Keep the first line under 72 characters
 - Use the body for additional context when the description alone isn't enough
-- Mark breaking changes with `!` after the type/scope (e.g., `feat(toolchain)!: remove gitlint aliases`) and/or a `BREAKING CHANGE:` footer
+- Mark breaking changes with `!` after the type/scope (e.g., `feat(config)!: remove deprecated aliases`) and/or a `BREAKING CHANGE:` footer
 
 ### Examples
 ```
-feat(publint): check every monolith compile output against exports
-fix(toolchain): merge per-step env in runStepAsync
+feat(parser): accept trailing commas in config files
+fix(cli): honor per-step environment overrides
 refactor(api): extract payload validation into shared utility
-feat(toolchain)!: remove gitlint aliases
+feat(config)!: remove deprecated aliases
 chore: update typescript to 6.0
 ```
 
@@ -96,7 +96,7 @@ Take the base branch from the repository's `AGENTS.md` when it names one. Otherw
 
 ### Branch Naming
 - Match the prefixes the repo already uses (`feature/` or `feat/`; check `git branch -r`)
-- Use kebab-case for the description: `feature/lint-worker-budget`, `fix/bounded-response-reads`
+- Use kebab-case for the description: `feature/add-export-button`, `fix/session-timeout-crash`
 - Keep it short but descriptive enough to understand the purpose at a glance
 
 ## Pull Requests

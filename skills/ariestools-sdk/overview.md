@@ -2,7 +2,7 @@
 
 ## What this monorepo is
 
-[`ariestools/sdk-js`](https://github.com/ariestools/sdk-js) publishes shared ESM TypeScript libraries used across Aries Tools, XY Labs, and XYO product repos.
+The `sdk-js` monorepo publishes shared ESM TypeScript libraries used across Aries Tools, XY Labs, and XYO product repos.
 
 | Package | Role |
 |---|---|

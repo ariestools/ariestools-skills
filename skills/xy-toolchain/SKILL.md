@@ -17,7 +17,7 @@ metadata:
 
 **Skill identity.** When you present a plan, an acknowledgement, or a completion summary, state which skills informed it as `xy-toolchain v<version>`, and list each other active skill from this pack the same way. Read the version from this file's `metadata.version`, never from an example or from `verified-toolchain`.
 
-Use the active [`@ariestools/toolchain`](https://github.com/ariestools/toolchain) packages. Do not install the retired `@xylabs/*` compatibility names in new work.
+Use the active [`@ariestools/toolchain`](https://www.npmjs.com/package/@ariestools/toolchain) packages. Do not install the retired `@xylabs/*` compatibility names in new work.
 
 **Channels.** `xy` is semver-stable. `xyex` (since 9.2.0) is an experimental superset whose commands, flags, and config may change on a minor release. Prefer `xy`; run the commands that `pnpm xy --stability` marks experimental, such as `dead` and `plan`, as `pnpm xyex <cmd>` (before 9.2.0, see [channels](commands.md#stable-and-experimental-channels)).
 

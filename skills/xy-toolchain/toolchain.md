@@ -69,13 +69,13 @@ pnpm add -D -w @ariestools/toolchain @ariestools/tsconfig typescript@^6 eslint@^
 
 Always give `typescript` a range: an unversioned install now resolves TypeScript 7, which the toolchain cannot load ([typescript.md](typescript.md)).
 
-Add the appropriate ESLint and TypeScript variants from [eslint.md](eslint.md) and [typescript.md](typescript.md). For Vitest presets use `@ariestools/vitest-config` ([testing.md](testing.md)); for environment-neutral ambient globals use `@ariestools/lib-neutral` ([typescript.md](typescript.md)). Pin versions according to the repository's dependency policy; do not copy the toolchain repository's current patch versions blindly.
+Add the appropriate ESLint and TypeScript variants from [eslint.md](eslint.md) and [typescript.md](typescript.md). For Vitest presets use `@ariestools/vitest-config` ([testing.md](testing.md)); for environment-neutral ambient globals use `@ariestools/lib-neutral` ([typescript.md](typescript.md)). Pin versions according to the repository's dependency policy; do not copy patch versions from examples blindly.
 
 ## Root CLI versus package hooks
 
 Use `xy` at repository/workspace scope. Run it from the repository root, and target one workspace with a package argument (`pnpm xy build <package>`). Never `cd` into a package to build it. Workspace packages define no `build` script (the `xy repo init` package template has only `package-compile`), so `pnpm --filter <package> build` fails. Use `pnpm --filter <package> run <script>` only for scripts that package actually defines. The CLI discovers workspaces, orders compilation, applies concurrency, supports incremental execution, and aggregates diagnostics.
 
-`@ariestools/toolchain` installs two CLIs (since 9.2.0): `xy`, which is semver-stable, and `xyex`, an experimental superset whose commands and flags may change on a minor release. Prefer `xy` in scripts, CI, and examples. Run `pnpm xyex <command>` only for commands that `pnpm xy --stability` marks experimental; under `xy` they still run, with a warning. See [channels](commands.md#stable-and-experimental-channels) and the toolchain's [stability policy](https://github.com/ariestools/toolchain/blob/main/docs/STABILITY.md).
+`@ariestools/toolchain` installs two CLIs (since 9.2.0): `xy`, which is semver-stable, and `xyex`, an experimental superset whose commands and flags may change on a minor release. Prefer `xy` in scripts, CI, and examples. Run `pnpm xyex <command>` only for commands that `pnpm xy --stability` marks experimental; under `xy` they still run, with a warning. See [channels](commands.md#stable-and-experimental-channels); `pnpm xy --stability` is the source of truth for every tier.
 
 | Command | Actual purpose |
 |---|---|
@@ -185,7 +185,7 @@ Finish a new repository with `pnpm xy check --fix`, then `pnpm xy build`, `pnpm 
 
 ### Migrating from `@xylabs/*`
 
-The retired toolchain packages are `@xylabs/toolchain`, `@xylabs/ts-scripts-common`, `@xylabs/ts-scripts-pnpm`, `@xylabs/ts-scripts-yarn3`, `@xylabs/ts-scripts-react-pnpm`, `@xylabs/ts-scripts-react-yarn3`, and the `@xylabs` ESLint-config and tsconfig packages. The compatibility stubs are no longer built in the active monorepo. Running `xy` never migrates these packages for you (no command calls the toolchain's `deprecationMigrate` helper; only the experimental `packman convert` in step 4 swaps the toolchain and ts-scripts packages; the ESLint-config and tsconfig packages are always manual). Migrate by hand, following the toolchain's [migration guide](https://github.com/ariestools/toolchain/blob/main/docs/migrate-xylabs.md):
+The retired toolchain packages are `@xylabs/toolchain`, `@xylabs/ts-scripts-common`, `@xylabs/ts-scripts-pnpm`, `@xylabs/ts-scripts-yarn3`, `@xylabs/ts-scripts-react-pnpm`, `@xylabs/ts-scripts-react-yarn3`, and the `@xylabs` ESLint-config and tsconfig packages. The compatibility stubs are deprecated on npm and receive no further releases. Running `xy` never migrates these packages for you (no command calls the toolchain's `deprecationMigrate` helper; only the experimental `packman convert` in step 4 swaps the toolchain and ts-scripts packages; the ESLint-config and tsconfig packages are always manual). Migrate by hand:
 
 1. Replace the legacy packages in `devDependencies` with `@ariestools/toolchain`.
 2. Point the ESLint config and tsconfig `extends` at the `@ariestools/*` packages.

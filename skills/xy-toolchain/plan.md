@@ -73,7 +73,7 @@ const config: XyConfig = {
 - **Roadmap.** A reviewed roadmap has `asOf`, `northStar` and `phases`. Each phase has an id, title, intent, state (`planned`, `active`, `blocked`, `complete`, `deferred`, `cancelled`), dependencies, work item ids, at least one owner and at least one gate. A gate marked `met` needs evidence. There is no MVP concept. Map each roadmap milestone to a phase, and mark the MVP line with a namespaced extension on each phase, for example `"extensions": { "x-product-plan": { "version": "mvp" } }`. Extension keys must match `^x-[a-z0-9]+(?:[.-][a-z0-9]+)*$`.
 - **Lifecycle metadata.** Keep it in front matter, and set the manifest's `metadata.source` to `front-matter` ([xy-agent: plan layout and manifest](../xy-agent/lifecycle.md#plan-layout-and-manifest-experimental)).
 
-The schema and its rules are in the toolchain's [plan manifest guide](https://github.com/ariestools/toolchain/blob/main/docs/plan-manifest.md).
+The JSON Schema ships in the package, at `node_modules/@ariestools/toolchain/schemas/plan-manifest.v1.schema.json`, with an example beside it in `schemas/examples/plan-manifest.example.json`.
 
 ## Work items (`xyex work`)
 

@@ -130,4 +130,4 @@ const config = {
 } satisfies ActorEngineConfig
 ```
 
-Here the `sync` actor declares `dependencies: ['Blocks']` and the `rest-blocks` descriptor declares `connectionTypes: ['rest']`. An optional per-actor `host` (for example `'worker'`) places actors in realms when one plan spans several runtimes, as in [browser.md](browser.md). Upstream reference: the [actor-kit](https://github.com/ariestools/actor-kit) `ARCHITECTURE.md`, and each package's README in `node_modules/@ariestools/<package>/README.md`.
+Here the `sync` actor declares `dependencies: ['Blocks']` and the `rest-blocks` descriptor declares `connectionTypes: ['rest']`. An optional per-actor `host` (for example `'worker'`) places actors in realms when one plan spans several runtimes, as in [browser.md](browser.md). Upstream reference: each package's README in `node_modules/@ariestools/<package>/README.md`.

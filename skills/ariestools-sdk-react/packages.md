@@ -1,6 +1,6 @@
 # Packages and subpaths
 
-The private `ariestools/sdk-react` repository publishes 11 packages that share one version. Nine focused packages own all the code. The umbrella `@ariestools/sdk-react` owns none: each of its subpaths is a pure `export *` forward to the focused subpath of the same name, so `@ariestools/sdk-react/flexbox` and `@ariestools/sdk-react-foundation/flexbox` return the same objects. `@ariestools/sdk-react-core` is deprecated on npm (see [migration](migration.md)).
+The sdk-react monorepo publishes 11 packages that share one version. Nine focused packages own all the code. The umbrella `@ariestools/sdk-react` owns none: each of its subpaths is a pure `export *` forward to the focused subpath of the same name, so `@ariestools/sdk-react/flexbox` and `@ariestools/sdk-react-foundation/flexbox` return the same objects. `@ariestools/sdk-react-core` is deprecated on npm (see [migration](migration.md)).
 
 Import from an umbrella subpath or a focused-package subpath. The umbrella root also works, because it only forwards, but it loads every module wherever code runs unbundled. Never import a focused package's root (`.`): it bundles a second copy of every module in that package, contexts included (see [imports](imports.md)).
 
