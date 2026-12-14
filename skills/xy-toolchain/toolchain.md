@@ -168,7 +168,7 @@ Whether scaffolded or set up by hand, a new TypeScript repository needs, in ever
 9. Run `pnpm xy skills lint --fix` to install the skills the repository requires.
 10. Add `**/.xy/cache/` to the root `.gitignore`; a bare `.xy/cache` entry covers only the root package.
 
-Single-package repositories: the root is the package, and a published one declares `"engines": { "node": ">=22" }` (or the oldest currently supported Node major). Since 11.2.1, `xy repo lint` also runs on single-package repositories, checking `repo.dev-engines` and `repo.runtime-pin` only. Do not apply the monorepo-only rules below, such as root `private: true`.
+Single-package repositories: the root is the package, and a published one declares `"engines": { "node": ">=22" }` (or the oldest currently supported Node major). Since 11.2.1, `xy repo lint` also runs on single-package repositories, checking `repo.dev-engines` and `repo.runtime-pin`. Since 11.3.0 it also checks [repository privacy](privacy.md) when declared. Do not apply the monorepo-only rules below, such as root `private: true`.
 
 Monorepos: repo lint, part of `xy check`, also enforces:
 
@@ -244,7 +244,7 @@ If a package command unexpectedly recurses, inspect same-named package scripts a
 
 ## Version notes
 
-This skill is verified against `@ariestools/toolchain` 11.2.3; anything without a version marker exists from 9.0.0. Find the installed version with `pnpm list @ariestools/toolchain --depth 0`; `pnpm xy --version` reports it only from 10.0.6. A top-level command the installed version lacks prints `Command not found`. From 10.1.2 it exits 1; through 10.1.1, where newer commands are the ones missing, it exits 0, even under `--strict`. A missing subcommand may be silently ignored (for example, `xy node <typo>` prints only its banner and exits 0) or read as a package target, so check the output and the table below, not only the exit code.
+This skill is verified against `@ariestools/toolchain` 11.3.0; anything without a version marker exists from 9.0.0. Find the installed version with `pnpm list @ariestools/toolchain --depth 0`; `pnpm xy --version` reports it only from 10.0.6. A top-level command the installed version lacks prints `Command not found`. From 10.1.2 it exits 1; through 10.1.1, where newer commands are the ones missing, it exits 0, even under `--strict`. A missing subcommand may be silently ignored (for example, `xy node <typo>` prints only its banner and exits 0) or read as a package target, so check the output and the table below, not only the exit code.
 
 | Since | Change |
 |---|---|
@@ -280,3 +280,4 @@ This skill is verified against `@ariestools/toolchain` 11.2.3; anything without 
 | 11.2.0 | Adds pipeline lint rules `pipeline.gate-workflow` (gate workflows exist and run on pushes to `main`) and `pipeline.npmjs.stored-token` (error for npm-token-like secrets in the publish Environment; warn in repository/organization secrets) |
 | 11.2.1 | Adds `repo.runtime-pin` checking Dockerfiles, workflow `setup-node` pins, `fly.toml`, and version files against `devEngines.runtime`; runs `repo.dev-engines` and `repo.runtime-pin` in single-package repos too. `repo.dev-engines` and `node.engines-node-range` now evaluate Node ranges against a built-in Node release support schedule (accepting any supported single-major range; Active LTS default on `--fix` and `xy repo init`) |
 | 11.2.3 | Accepts both `onFail: "download"` and `onFail: "error"` on `devEngines` (defaulting canonical/scaffolded `devEngines` to `"download"`, keeping an already-valid `onFail` on `--fix`), and reads `devEngines.runtime` directly from `package.json` for runtime-pin / `node-version-file` checks |
+| 11.3.0 | Adds `xy skills private`, the `xy skill` alias, `skills.privateSources` and the root `privacy` policy. The read-only `repo.privacy` rule runs in both single-package repositories and monorepos. See [repository privacy](privacy.md). |
