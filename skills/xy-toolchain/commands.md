@@ -39,6 +39,7 @@ Since 9.2.0 the toolchain package ships two binaries:
 | `xyex dead` | Declaration liveness; see [`xyex dead`](#xyex-dead-package-experimental) | `--fix-remove` deletes code |
 | `xyex plan init` / `plan lint` | Plan manifest and a papers/docs/notes layout | Conflicts with `xy agent lint`; see [Documentation conventions](#documentation-conventions) |
 | `xyex npm-org lint [org]` | Stale packages in an npm organization; see [`xyex npm-org lint`](#xyex-npm-org-lint-org-experimental) | Network-bound |
+| `xyex claude-plugin lint [paths..]` | Claude Code plugin folders against the Claude plugin directory's submission checks (since 11.4.0); see [`xyex claude-plugin lint`](#xyex-claude-plugin-lint-paths-experimental) | A pass is not directory approval |
 | `xyex orphan list` / `orphan clean` | Directories left holding only build output after package moves | Overlaps `xy clean --full`; `clean` deletes |
 | `xyex enable ts-native [--no-install]` | Add the TypeScript 7 native compiler beside `typescript` | Experimental compiler config |
 | `xyex tsc-validate [package]` | One-process type check with a shared source cache | Incompatible with the native compiler |
@@ -240,6 +241,26 @@ Since 10.0.7, lint every package published in an npm organization (`ariestools` 
 | `npm-org.stale-development` | warn | Latest version published at least `maxAgeDays` ago (default 365) |
 
 Configure under `commands.npmOrgLint` (`minWeeklyDownloads`, `maxAgeDays`, `includeDeprecated`, `rules`); `--min-downloads`, `--max-age-days`, and `--include-deprecated` override them per run. Packages whose latest version is deprecated are skipped by default. Weekly download counts are cached for 12 hours under `.xy/cache/npm-downloads/` (`XY_NPM_DOWNLOADS_CACHE=0` disables it), and a downloads-API 404 counts as zero.
+
+### `xyex claude-plugin lint [paths..]` (experimental)
+
+Since 11.4.0, check Claude Code plugin folders against what the Claude plugin directory refuses or holds for a reviewer, before you submit them. A path is a plugin folder (`.claude-plugin/plugin.json`) or a marketplace root (`.claude-plugin/marketplace.json`), whose plugins listed by a relative `source` are linted; it defaults to the current directory. `--plugin <name>` (repeatable) picks plugins from a marketplace. It never changes files, and it is not part of `xy check`. `--rules`, `--json` and `--strict` work as in the other lint commands.
+
+| Rule | Default | Meaning |
+|---|---|---|
+| `claude-plugin.targets` | error | Each path is a plugin folder or a marketplace root, and each marketplace source is a plugin folder inside it |
+| `claude-plugin.manifest` | error | `plugin.json` is a JSON object with a `name` |
+| `claude-plugin.directory-profile` | error | `claude plugin validate --profile directory` passes: manifest, components, README, LICENSE and icon. Findings keep their own level; one warning when the Claude Code CLI is missing or too old to have the profile |
+| `claude-plugin.symlinks` | error | No symlinks |
+| `claude-plugin.svg-style` | error | No SVG has a `<style>` element |
+| `claude-plugin.credential-access` | error | Nothing reads or stores a secret in the user's credential store (macOS Keychain, `secret-tool`, Windows Credential Manager, `keyring`, `keytar`, `git credential`, `gh auth token`) or reads a secret-named variable, such as `process.env.API_KEY`, `$TOKEN` or `$PWD` |
+| `claude-plugin.unverified.file-types` | error | Text, Markdown, JSON, YAML, images and usual repository files only |
+| `claude-plugin.unverified.text-size` | error | At most 500 KiB of non-image files |
+| `claude-plugin.unverified.dependencies` | error | `plugin.json` declares no `dependencies`; declare them in the plugin's marketplace entry, which Claude Code also resolves on install |
+| `claude-plugin.held.file-size` | warn | No non-image file of 256 KiB or more |
+| `claude-plugin.held.file-count` | warn | At most 512 files |
+
+The `claude-plugin.unverified.*` limits apply to organizations that are not Verified; a Verified organization turns them off under `commands.claudePluginLint.rules`. `credential-access` matches text, so documentation counts too: have an example take a secret as a parameter, or show a placeholder such as `YOUR_API_KEY`. The directory's security scan and policy review run only after you submit.
 
 ## Repository policy
 
