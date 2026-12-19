@@ -46,4 +46,4 @@ jobs:
           jq empty /tmp/render/claude/.claude-plugin/marketplace.json
           jq empty /tmp/render/claude/.claude-plugin/plugin.json
           jq -e '.name and .owner.name and (.plugins | type == "array")' /tmp/render/claude/.claude-plugin/marketplace.json > /dev/null
-          jq -e '.name and .version and .icon == ".claude-plugin/icon.png" and .documentationUrl and .sourceUrl' /tmp/render/claude/.claude-plugin/plugin.json > /dev/null
+          jq -e '.name and .version and .icon == ".claude-plugin/icon.png" and .documentationUrl and .supportUrl and .privacyPolicyUrl and .termsOfServiceUrl' /tmp/render/claude/.claude-plugin/plugin.json > /dev/null
